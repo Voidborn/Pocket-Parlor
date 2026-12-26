@@ -31,10 +31,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.8 4.2M16 6h3.5a3 3 0 0 1-3.8 4.2"/><path d="M12 13v3M8.5 20h7M9.5 16h5v4h-5z"/></svg>
       </button></div>
     </header>
-    <p class="tagline">Twelve little games for a short break.</p>
     <button class="upd" id="update" hidden>New version ready. Tap to reload</button>
+    <div id="cont"></div>
     <div class="tiles" id="tiles"></div>
-    <button class="link-btn" id="toScores2">See all high scores</button>
   </section>
 
   <section class="screen" id="game" hidden>
@@ -42,10 +41,9 @@
       <button class="icon-btn" id="back" aria-label="Back to games">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <h1 class="gtitle" id="gtitle"></h1>
+      <h1 class="gname"><button id="gmenu" aria-haspopup="dialog"><span class="gtitle" id="gtitle"></span><span class="gmode"><span id="gmode"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button></h1>
       <div class="hud" id="hud"></div>
     </header>
-    <nav class="variants" id="variants" aria-label="Game options"></nav>
     <main class="stage" id="stage"></main>
     <footer class="toolbar" id="tools"></footer>
   </section>
@@ -80,6 +78,7 @@ const ICONS = {
   erase:'<path d="M8 20 3.5 15.5 14 5l6 6-9 9z"/><path d="M8 20h12M9 10.5l5.5 5.5"/>',
   notes:'<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   hint:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.9 10.6c.7.7.9 1.4.9 2.4h6c0-1 .2-1.7.9-2.4A6 6 0 0 0 12 3z"/>',
+  dig:'<path d="M12 3v10"/><path d="M9 3h6"/><path d="M8 11.5h8V16c0 2.500-2 4-4 5-2-1-4-2.500-4-5z"/>',
   flag:'<path d="M6 21V4"/><path d="M6 4.5h11l-2.5 4 2.5 4H6"/>',
   auto:'<path d="M5 19 14.5 9.5M13 8l3 3"/><path d="M18.5 3v3.4M16.8 4.7h3.4M8 3.5v2.4M6.8 4.7h2.4M19 12.5v2.4M17.8 13.7h2.4"/>',
   swap:'<path d="M6 8h12l-3.5-3.5M18 16H6l3.5 3.5"/>',
@@ -305,15 +304,21 @@ const Progress = {
   }
 };
 function openSettings(){
-  const seg = (k, opts)=>`<div class="seg" data-k="${k}">${opts.map(([v, l])=>`<button data-v="${v}" aria-pressed="${String(prefs[k] || '') === v}">${l}</button>`).join('')}</div>`;
+  const seg = (k, label, opts)=>`<div class="seg" role="radiogroup" aria-label="${label}" data-k="${k}">${opts.map(([v, l, a])=>`<button role="radio" data-v="${v}" aria-checked="${String(prefs[k] || '') === v}"${a ? ` aria-label="${a}"` : ''}>${l}</button>`).join('')}</div>`;
+  const suits = c=>['s', 'h', 'c', 'd'].map((x, i)=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${SUIT_PATH[x]}" fill="${c[i]}"/></svg>`).join('');
   Shell.modal({title:'Settings',
-    body:`<div class="set-row"><span>Sound effects</span>${seg('sound', [['', 'Off'], ['1', 'On']])}</div><div class="set-row"><span>Theme</span>${seg('theme', [['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div><div class="set-row"><span>Card suits</span>${seg('deck', [['', '2 colors'], ['4', '4 colors']])}</div><div class="set-row"><span>Progress</span><div class="seg"><button data-p="out">Copy</button><button data-p="in">Paste</button></div></div>`,
-    buttons:[{label:'Done', primary:true}],
-    onOpen(m){ m.querySelectorAll('.seg button').forEach(b=>b.onclick = ()=>{
+    body:`<div class="set-row"><span>Sound effects</span><button class="switch" role="switch" aria-label="Sound effects" aria-checked="${!!prefs.sound}"><i></i></button></div>
+      <div class="set-row"><span>Theme</span>${seg('theme', 'Theme', [['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+      <div class="set-row"><span>Card colors</span>${seg('deck', 'Card colors', [['', suits(['#2B1E4A', '#DB2149', '#2B1E4A', '#DB2149']), 'Two colors'], ['4', suits(['#2B1E4A', '#DB2149', '#138A4E', '#1D63D8']), 'Four colors, one per suit']])}</div>
+      <div class="set-box"><b>Your progress</b><p>Scores and levels are stored on this device only. Copy them as a code to keep a backup or to move them to another device.</p><div class="acts"><button data-p="out">Copy code</button><button data-p="in">Paste code</button></div></div>`,
+    onOpen(m){ m.addEventListener('click', e=>{
+      const b = e.target.closest('button'); if(!b) return;
       if(b.dataset.p){ b.dataset.p === 'out' ? Progress.copy() : Progress.paste(); return; }
-      const k = b.parentNode.dataset.k; prefs[k] = b.dataset.v; store.set('pp-prefs', prefs);
-      b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-      applyTheme(); if(k === 'sound') Sfx.play('pop');
+      if(b.classList.contains('switch')){ prefs.sound = prefs.sound ? '' : '1'; store.set('pp-prefs', prefs); b.setAttribute('aria-checked', !!prefs.sound); Sfx.play('pop'); return; }
+      const k = b.parentNode.dataset.k; if(!k) return;
+      prefs[k] = b.dataset.v; store.set('pp-prefs', prefs);
+      b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
+      applyTheme();
     }); }
   });
 }
@@ -321,13 +326,13 @@ const Shell = {
   started(g){ Stats.played(g.statKey()); Clock.run(); },
   changed(){ updateHud(); renderTools(); saveCurrent(); Sfx.play('tick'); },
   won(g){
-    Clock.pause(); const ms = Clock.ms(); const r = g.result(ms), lv = g.variant === 'levels';
+    g.won = true; Clock.pause(); const ms = Clock.ms(); const r = g.result(ms), lv = g.variant === 'levels';
     if(lv){ g.got = 3 - (g.aid & 1 || (g.st && g.st.extra) ? 1 : 0) - (g.aid & 2 ? 1 : 0); Levels.done(g.id, g.lvl, g.got); Levels.pick[g.id] = g.lvl + 1; }
     const nb = Stats.win(g.statKey(), lv ? {} : r); Sfx.play('win'); clearSave(g); updateHud(); renderTools();
     setTimeout(()=>{ confetti(); showEnd(g, true, r, nb); }, 420);
   },
   lost(g, r){
-    Clock.pause(); Stats.loss(g.statKey()); Sfx.play('lose'); clearSave(g); updateHud(); renderTools();
+    g.won = false; Clock.pause(); Stats.loss(g.statKey()); Sfx.play('lose'); clearSave(g); updateHud(); renderTools();
     setTimeout(()=>showEnd(g, false, r, r.badges||[]), 650);
   },
   toast(msg){
@@ -335,31 +340,49 @@ const Shell = {
     clearTimeout(this._tt); this._tt = setTimeout(()=>t.classList.remove('show'), 1900);
   },
   help(g){ this.modal({title:'How to play', body:`<ul class="how">${(g.how || []).map(x=>`<li>${x}</li>`).join('')}</ul>`, buttons:[{label:'Got it', primary:true}]}); },
-  modal({title, text, lines, badges, buttons, body, onOpen, cup}){
+  /* Questions and menus slide up from the bottom, within reach of the thumb. center: the result of a game.
+     Every dialog closes with a tap outside, the X, Escape or a swipe down; nothing happens then. */
+  modal({title, text, lines, badges, buttons, body, onOpen, cup, center}){
     closeModal();
-    const w = document.createElement('div'); w.className = 'modal-wrap'; w.id = 'modal';
-    const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+    const w = document.createElement('div'); w.className = 'modal-wrap' + (center ? '' : ' sheet'); w.id = 'modal';
+    const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label', title);
     if(cup) m.classList.add('cupped');
-    let html = (cup ? TROPHY_SVG : '') + `<h2>${title}</h2>`;
+    let html = `<button class="x" aria-label="${center ? 'See the board' : 'Close'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` + (cup ? TROPHY_SVG : '') + `<h2>${title}</h2>`;
     if(text) html += `<p>${text}</p>`;
     if(body) html += body;
     if(lines && lines.length) html += `<div class="lines">${lines.map(([a,b])=>`<div class="line"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
     if(badges && badges.length) html += `<div class="badges">${badges.map(b=>`<span class="badge">${b}</span>`).join('')}</div>`;
-    html += `<div class="btns"></div>`;
+    if(buttons && buttons.length) html += `<div class="btns"></div>`;
     m.innerHTML = html;
     const bx = m.querySelector('.btns');
-    buttons.forEach(b=>{ const el = document.createElement('button'); el.textContent = b.label; if(b.primary) el.className = 'primary'; el.onclick = ()=>{ closeModal(); b.onClick && b.onClick(); }; bx.appendChild(el); });
+    (buttons || []).forEach(b=>{ const el = document.createElement('button'); el.textContent = b.label; if(b.primary) el.className = 'primary'; if(b.danger) el.className = 'risk'; el.onclick = ()=>{ closeModal(); b.onClick && b.onClick(); }; bx.appendChild(el); });
+    m.querySelector('.x').onclick = closeModal;
+    const born = performance.now(); w.addEventListener('click', e=>{ if(e.target === w && performance.now() - born > 350) closeModal(); });
+    if(!center) this.swipe(m);
     w.appendChild(m); document.body.appendChild(w);
-    const p = bx.querySelector('.primary') || bx.lastChild; p && p.focus();
+    /* the clock stands still while a dialog is open */
+    if(Clock.running){ Clock.pause(); this.held = true; }
+    m.tabIndex = -1; (bx && bx.querySelector('.primary') || m).focus({preventScroll:true});
     onOpen && onOpen(m);
+  },
+  swipe(m){
+    let y0 = null, dy = 0;
+    m.addEventListener('touchstart', e=>{ y0 = m.scrollTop <= 0 && !e.target.closest('textarea') ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
+    m.addEventListener('touchmove', e=>{ if(y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); if(m.scrollTop > 0) dy = 0; m.style.transition = 'none'; m.style.transform = dy > 6 ? `translateY(${dy}px)` : ''; }, {passive:true});
+    const end = ()=>{ if(y0 == null) return; y0 = null; m.style.transition = ''; if(dy > 90) closeModal(); else m.style.transform = ''; };
+    m.addEventListener('touchend', end); m.addEventListener('touchcancel', end);
   }
 };
-function closeModal(){ const m = $('#modal'); if(m) m.remove(); }
+function closeModal(){
+  const w = $('#modal'); if(!w) return;
+  w.id = ''; w.classList.add('bye'); w.setAttribute('aria-hidden', 'true'); setTimeout(()=>w.remove(), reduced() ? 0 : 180);
+  if(Shell.held){ Shell.held = false; if(current && current.started && !current.over && !$('#lvsheet') && !document.hidden) Clock.run(); }
+}
 function showEnd(g, won, r, nb){
   if(current !== g) return;
   const lv = g.variant === 'levels';
   Shell.modal({
-    cup: won && !lv,
+    center: true, cup: won && !lv,
     title: won ? (lv ? `Level ${g.lvl} cleared!` : 'You won!') : (r.title || 'Game over'),
     text: lv && won && g.got < 3 ? 'Finish without help next time for all 3 stars.' : r.text, lines: r.lines, badges: nb,
     body: lv && won ? starsHTML(g.got, true) : '',
@@ -420,10 +443,18 @@ function burstEl(el, opts){
 }
 function renderTools(){
   const g = current; if(!g) return;
-  const tools = [{id:'new', label:'New', icon:'new'}].concat(g.tools());
+  /* after a game the way on is the one highlighted button */
+  const done = g.over, next = !done ? 'New' : g.variant === 'levels' ? (g.won ? 'Next level' : 'Try again') : 'Play again';
+  const tools = [{id:'new', label:next, icon:'new', cta:done}].concat(g.tools());
   const bar = $('#tools'); bar.innerHTML = '';
   for(const t of tools){
-    const b = document.createElement('button'); b.className = 'tool' + (t.on ? ' on' : '');
+    const b = document.createElement(t.pair ? 'div' : 'button'); b.className = 'tool' + (t.on ? ' on' : '') + (t.cta ? ' cta' : '');
+    if(t.pair){
+      /* two ways to tap, always both in view */
+      b.className = 'duo' + (t.disabled ? ' off' : ''); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'What a tap does');
+      t.pair.forEach(([label, ic], i)=>{ const x = document.createElement('button'); x.innerHTML = icon(ic) + `<span>${label}</span>`; x.disabled = !!t.disabled; x.setAttribute('aria-pressed', !!t.on === !!i ? 'true' : 'false'); x.onclick = ()=>{ if(!!t.on !== !!i) g.tool(t.id); }; b.appendChild(x); });
+      bar.appendChild(b); continue;
+    }
     b.innerHTML = icon(t.icon) + `<span>${t.label}</span>`;
     if(t.on != null) b.setAttribute('aria-pressed', t.on ? 'true' : 'false');
     if(t.disabled) b.disabled = true;
@@ -432,23 +463,46 @@ function renderTools(){
   }
 }
 function renderVariants(){
-  const g = current, nav = $('#variants'); nav.innerHTML = '';
-  const h = document.createElement('button'); h.className = 'chip help'; h.textContent = g.variants.length < 2 ? '? How to play' : '?';
-  h.setAttribute('aria-label', 'How to play'); h.onclick = ()=>Shell.help(g); nav.appendChild(h);
-  if(g.variants.length < 2) return;
-  for(const v of g.variants){
-    const b = document.createElement('button'); b.className = 'chip'; b.textContent = v.label;
-    b.setAttribute('aria-pressed', v.id === g.variant ? 'true' : 'false');
-    b.onclick = ()=>{ if(v.id !== g.variant){ if(v.id === 'levels') delete Levels.pick[g.id]; askNew(v.id); } else if(v.id === 'levels') Levels.open(); };
-    nav.appendChild(b);
-  }
+  const g = current, v = g.variants.find(x=>x.id === g.variant);
+  $('#gmode').textContent = g.variants.length > 1 ? v.label : 'Options';
+  $('#gmenu').setAttribute('aria-label', `${g.title}, ${v.label}. Change mode, rules and settings`);
+}
+/* what a mode is like, in a few words */
+function modeInfo(g, v){
+  const T = {klondike:{d1:'Turn one card at a time', d3:'Turn three cards, play the top one'}, spider:{1:'Only spades, the easiest', 2:'Spades and hearts', 4:'All four suits, the hardest'},
+    tripeaks:{wrap:'King and Ace connect', nowrap:'King and Ace don\u2019t connect'}, sudoku:{easy:'About 40 numbers given', medium:'About 32 numbers given', hard:'About 27 numbers given', expert:'About 23 numbers given'},
+    blocks:{classic:'The usual board', big:'More room, longer games'}};
+  if(T[g.id]) return T[g.id][v] || '';
+  if(v === 'levels') return `Level ${Levels.top(g.id)} is next, ${Levels.sum(g.id)} stars so far`;
+  if(g.id === 'mines'){ const m = MINES[v]; return `${m.C} \u00D7 ${m.R} squares, ${m.M} mines`; }
+  if(g.id === '2048') return `Reach the ${T48[v][1]} tile`;
+  if(g.id === 'mahjong') return `${MJ_LAYOUTS[v].reduce((a, l)=>a + l.length, 0)} tiles`;
+  if(g.id === 'bubble') return `${g.CFG[v].n} colors, ${g.CFG[v].rows} rows`;
+  if(g.id === 'bottles'){ const c = g.CFG[v]; return `${c.n} colors` + (c.cap === 5 ? ', deeper bottles' : '') + (c.hide ? ', hidden layers' : ''); }
+  if(g.id === 'parking'){ const c = PARK[v]; return `${c.N} cars` + (c.hide ? ', some a mystery' : '') + (c.undos === Infinity ? '' : `, ${c.undos} undo${c.undos > 1 ? 's' : ''}`); }
+  return '';
+}
+const shortBest = (g, s)=>{ const b = s && g.homeBest(s); return b ? b.replace(/ (score|time)/, '').replace(/Fewest moves (.*)/, 'Best $1 moves') : ''; };
+/* everything about the open game in one place: mode, rules, settings */
+function openMenu(){
+  const g = current; if(!g) return;
+  const rows = g.variants.length < 2 ? '' : `<div class="modes" role="radiogroup" aria-label="Mode">${g.variants.map(v=>`<button role="radio" aria-checked="${v.id === g.variant}" data-v="${v.id}"><i></i><span><b>${v.label}</b><small>${modeInfo(g, v.id)}</small></span><em>${v.id === 'levels' ? '' : shortBest(g, STATS[g.id + ':' + v.id])}</em></button>`).join('')}</div>`;
+  Shell.modal({title:g.title, body:rows + '<div class="acts"><button data-a="how">How to play</button><button data-a="set">Settings</button></div>', onOpen(m){
+    m.addEventListener('click', e=>{
+      const a = e.target.closest('[data-a]'), b = e.target.closest('[data-v]');
+      if(a){ a.dataset.a === 'how' ? Shell.help(g) : openSettings(); return; }
+      if(!b) return;
+      const v = b.dataset.v; closeModal();
+      if(v !== g.variant){ if(v === 'levels') delete Levels.pick[g.id]; askNew(v); } else if(v === 'levels') Levels.open();
+    });
+  }});
 }
 function renderChrome(){ renderVariants(); updateHud(); renderTools(); }
 function askNew(v){
   const g = current;
   if(g.started && !g.over){
-    Shell.modal({title:'Start over?', text:'Your current game will count as a loss.',
-      buttons:[{label:'Keep playing'}, {label:'New game', primary:true, onClick:()=>startNew(v)}]});
+    Shell.modal({title: v === g.variant ? 'Start over?' : `Switch to ${g.variants.find(x=>x.id === v).label}?`, text:'Your current game ends and counts as a loss.',
+      buttons:[{label:'Keep playing'}, {label:v === g.variant ? 'Start over' : 'Switch', primary:true, onClick:()=>startNew(v)}]});
   } else startNew(v);
 }
 function startNew(v){
@@ -456,13 +510,13 @@ function startNew(v){
   if(g.started && !g.over) Stats.loss(g.statKey());
   clearSave(g); Clock.reset(0);
   prefs[g.id] = v; store.set('pp-prefs', prefs);
-  g.aid = 0; deal(g, v); renderChrome();
+  g.aid = 0; g.won = false; deal(g, v); renderChrome();
 }
 function showScreen(id){ for(const s of ['home','game','scores']) $('#'+s).hidden = s !== id; }
 function closeCurrent(){ Levels.close(); if(current){ saveCurrent(); current.unmount(); Clock.pause(); current = null; } closeModal(); }
 function openGame(g){
   if(current === g) return;
-  closeCurrent(); current = g; setRoom(g); showScreen('game');
+  closeCurrent(); current = g; g.won = false; prefs.last = g.id; store.set('pp-prefs', prefs); setRoom(g); showScreen('game');
   $('#gtitle').textContent = g.title;
   document.documentElement.style.setProperty('--accent', g.color);
   const stage = $('#stage'); stage.innerHTML = ''; stage.className = 'stage';
@@ -1274,7 +1328,7 @@ const mines = {
   unmount(){ this.root.remove(); },
   resize(){
     if(!this.st) return;
-    const {R, C} = this.st, W = this.stage.clientWidth - 30, H = this.stage.clientHeight - 30;
+    const {R, C} = this.st, W = this.stage.clientWidth - 18, H = this.stage.clientHeight - 24;
     const cs = Math.floor(Math.max(12, Math.min((W - 2*(C-1))/C, (H - 2*(R-1))/R, 46)));
     this.gridEl.style.setProperty('--cs', cs + 'px');
     this.gridEl.style.gridTemplateColumns = `repeat(${C}, ${cs}px)`;
@@ -1362,7 +1416,7 @@ const mines = {
     if(opened === safe){ for(let k=0;k<st.m.length;k++) if(st.m[k]) st.f[k] = 1; this.over = true; this.draw(); burstEl(this.gridEl, {n:16, r:90}); Shell.won(this); return; }
     this.draw(); Shell.changed();
   },
-  tools(){ return [{id:'flag', label:'Flag mode', icon:'flag', on:this.flagMode, disabled:this.over}, {id:'hint', label:'Hint', icon:'hint', disabled:this.over}]; },
+  tools(){ return [{id:'flag', pair:[['Dig', 'dig'], ['Flag', 'flag']], on:this.flagMode, disabled:this.over}, {id:'hint', label:'Hint', icon:'hint', disabled:this.over}]; },
   markHint(i, mine){
     this.btns.forEach(b=>b.classList.remove('hint', 'hintm'));
     const b = this.btns[i]; void b.offsetWidth; b.classList.add(mine ? 'hintm' : 'hint');
@@ -1399,7 +1453,7 @@ const mines = {
     Clock.add(30000); this.markHint(pick); Shell.toast('No sure move here, so this safe square costs 30 seconds');
     Shell.changed();
   },
-  tool(id){ if(id === 'hint'){ this.hint(); return; } if(id === 'flag'){ this.flagMode = !this.flagMode; renderTools(); Shell.toast(this.flagMode ? 'Taps now place flags' : 'Taps now dig. Long-press to flag'); } },
+  tool(id){ if(id === 'hint'){ this.hint(); return; } if(id === 'flag'){ this.flagMode = !this.flagMode; renderTools(); } },
   key(e){ if(e.key.toLowerCase() === 'f') this.tool('flag'); },
   hud(){ const st = this.st; const flags = st ? st.f.reduce((a,b)=>a+b, 0) : 0; return [['Mines', st ? st.M - flags : 0], ['Time', fmt(Clock.ms())]]; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)]]}; },
@@ -1529,7 +1583,7 @@ const g2048 = {
       Shell.changed();
       if(maxT >= T48[this.variant][1] && !this.st.reached){
         this.st.reached = true; const nb = Stats.win(this.statKey(), {}); saveCurrent(); confetti();
-        Shell.modal({title:`You made ${T48[this.variant][1]}!`, text:'Keep sliding to chase a bigger tile.', lines:[['Score', num(this.st.score)]], badges:nb,
+        Shell.modal({center:true, title:`You made ${T48[this.variant][1]}!`, text:'Keep sliding to chase a bigger tile.', lines:[['Score', num(this.st.score)]], badges:nb,
           buttons:[{label:'New game', onClick:()=>askNew(this.variant)}, {label:'Keep going', primary:true}]});
       } else if(!this.canMove()){
         this.over = true; Clock.pause();
@@ -1616,53 +1670,59 @@ const g2048 = {
 
 /* ---------------- home + scores ---------------- */
 function renderHome(){
-  const box = $('#tiles'); box.innerHTML = '';
+  const box = $('#tiles'), cont = $('#cont'); box.innerHTML = ''; cont.innerHTML = '';
+  const saves = {}; for(const g of GAMES){ const x = store.get(saveKey(g), null); if(x && g.variants.some(v=>v.id === x.variant)) saves[g.id] = x; }
+  /* the game you were in the middle of comes first */
+  const lead = GAMES.find(g=>g.id === prefs.last && saves[g.id]) || GAMES.find(g=>saves[g.id]);
+  if(lead){
+    const x = saves[lead.id], v = x.variant === 'levels' ? `Level ${x.lvl || 1}` : lead.variants.length > 1 ? lead.variants.find(y=>y.id === x.variant).label : '', rm = ROOM[lead.id];
+    const b = document.createElement('button'); b.className = 'cont'; b.style.setProperty('--t1', rm.t1); b.style.setProperty('--t2', rm.t2);
+    b.innerHTML = `<span class="art">${ART[lead.id]()}</span><span class="txt"><small>Continue</small><b>${lead.title}</b><span>${[v, x.elapsed > 1000 ? fmt(x.elapsed) + ' played' : ''].filter(Boolean).join(', ')}</span></span><i class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13a1 1 0 0 0 1.500.86l10.500-6.500a1 1 0 0 0 0-1.720L9.500 4.640A1 1 0 0 0 8 5.500z" fill="currentColor"/></svg></i>`;
+    b.onclick = ()=>go(lead.id); cont.appendChild(b);
+  }
   for(const g of GAMES){
-    const v = prefs[g.id] || g.defaultVariant, s = STATS[g.id + ':' + v];
-    let best = v === 'levels' ? `Level ${Levels.top(g.id)} \u00B7 ${Levels.sum(g.id)} stars` : s ? g.homeBest(s) : null;
-    if(!best) best = g.id === '2048' ? 'No score yet' : 'No wins yet';
-    const saved = store.get(saveKey(g), null);
+    const v = prefs[g.id] || g.defaultVariant, s = STATS[g.id + ':' + v], ever = g.variants.some(x=>(STATS[g.id + ':' + x.id] || {}).played);
+    const best = saves[g.id] ? 'In progress' : v === 'levels' ? `Level ${Levels.top(g.id)}` : shortBest(g, s) || (ever ? 'No win yet' : 'New');
     const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--t1', ROOM[g.id].t1); b.style.setProperty('--t2', ROOM[g.id].t2);
     b.setAttribute('aria-label', `${g.title}. ${g.blurb}. ${best}`);
-    b.innerHTML = `<div class="art">${ART[g.id]()}</div><h2>${g.title}</h2><div class="best">${best}</div>` + (saved ? '<span class="sticker">Resume</span>' : '');
+    b.innerHTML = `<div class="art">${ART[g.id]()}</div><h2>${g.title}</h2><div class="best${saves[g.id] ? ' live' : ''}">${best}</div>`;
     b.onclick = ()=>go(g.id);
     box.appendChild(b);
   }
 }
 function renderScores(){
   const body = $('#scoresBody'); body.innerHTML = '';
-  let any = false;
-  for(const g of GAMES){
+  const played = [], fresh = []; let games = 0, wins = 0;
+  for(const g of GAMES){ const vs = g.variants.filter(v=>(STATS[g.id + ':' + v.id] || {}).played); vs.forEach(v=>{ const s = STATS[g.id + ':' + v.id]; games += s.played; wins += s.won || 0; }); (vs.length ? played : fresh).push([g, vs]); }
+  const ico = g=>`<i style="--t1:${ROOM[g.id].t1};--t2:${ROOM[g.id].t2}">${ART[g.id]()}</i>`;
+  if(games){ const p = document.createElement('p'); p.className = 'sc-sum'; p.innerHTML = `<b>${num(games)}</b> game${games > 1 ? 's' : ''} played, <b>${num(wins)}</b> won, <b>${Levels.sum('bottles') + Levels.sum('parking')}</b> stars`; body.appendChild(p); }
+  for(const [g, vs] of played){
     const sec = document.createElement('section'); sec.className = 'sc-game';
-    sec.innerHTML = `<h2><i style="--t1:${ROOM[g.id].t1};--t2:${ROOM[g.id].t2}">${ART[g.id]()}</i>${g.title}</h2>`;
-    let rows = 0;
-    for(const v of g.variants){
-      const s = STATS[g.id + ':' + v.id]; if(!s || !s.played) continue;
-      rows++; any = true;
-      const f = [];
-      if(g.id === '2048'){ f.push(`Best score <b>${num(s.bestScore||0)}</b>`); f.push(`Biggest tile <b>${num(s.bestTile||0)}</b>`); f.push(`Games <b>${s.played}</b>`); if(s.won) f.push(`Reached the goal <b>${s.won}\u00D7</b>`); }
+    let h = `<button class="sc-head" aria-label="Play ${g.title}">${ico(g)}<h2>${g.title}</h2><span>Play</span></button><table><thead><tr><th>Mode</th><th>Best</th><th>Won</th></tr></thead><tbody>`;
+    for(const v of vs){
+      const s = STATS[g.id + ':' + v.id], sub = []; let main;
+      if(v.id === 'levels'){ main = `Level ${s.level || 1}`; sub.push(`${Levels.sum(g.id)} of ${((s.level || 1) - 1)*3} stars`); }
       else {
-        if(v.id === 'levels'){ f.push(`Now on level <b>${s.level || 1}</b>`); f.push(`Stars <b>${Levels.sum(g.id)}</b> of <b>${((s.level || 1) - 1)*3}</b>`); }
-        f.push(`Won <b>${s.won}</b> of <b>${s.played}</b>`);
-        if(s.bestScore != null) f.push(`Best score <b>${num(s.bestScore)}</b>`);
-        if(s.bestTime != null) f.push(`Best time <b>${fmt(s.bestTime)}</b>`);
-        if(s.bestMoves != null) f.push(`Fewest moves <b>${s.bestMoves}</b>`);
-        if(s.bestStreak) f.push(`Best streak <b>${s.bestStreak}</b>`);
+        const all = [s.bestMoves != null && `${s.bestMoves} moves`, s.bestScore != null && num(s.bestScore), s.bestTime != null && fmt(s.bestTime)].filter(Boolean);
+        const lead = shortBest(g, s).replace('Best ', ''); main = lead || all[0] || '\u2013'; all.forEach(x=>{ if(x !== main) sub.push(x); });
+        if(s.bestTile) sub.push(`biggest tile ${s.bestTile}`);
       }
-      const row = document.createElement('div'); row.className = 'sc-row';
-      row.innerHTML = `<div class="v">${g.variants.length > 1 ? v.label : 'All games'}</div><div class="facts">${f.map(x=>`<span>${x}</span>`).join('')}</div>`;
-      sec.appendChild(row);
+      if(s.bestStreak > 1) sub.push(`streak ${s.bestStreak}`);
+      h += `<tr><td>${v.label}</td><td><b>${main}</b>${sub.length ? `<small>${sub.join(', ')}</small>` : ''}</td><td>${g.id === 'blocks' ? `${s.played} played` : `${s.won} of ${s.played}`}</td></tr>`;
     }
-    if(!rows){ const p = document.createElement('p'); p.className = 'sc-empty'; p.textContent = 'Not played yet.'; sec.appendChild(p); }
-    body.appendChild(sec);
+    sec.innerHTML = h + '</tbody></table>'; sec.querySelector('.sc-head').onclick = ()=>go(g.id); body.appendChild(sec);
   }
-  const reset = document.createElement('button'); reset.className = 'danger'; reset.textContent = 'Reset all high scores';
-  reset.onclick = ()=>Shell.modal({title:'Reset scores?', text:'This clears every best time, score and streak, and your level progress and stars in Color Sort and Parking Jam.', buttons:[{label:'Cancel'}, {label:'Reset', primary:true, onClick:()=>{ STATS = {}; Stats.save(); renderScores(); }}]});
-  if(any) body.appendChild(reset);
+  if(fresh.length){
+    const sec = document.createElement('section'); sec.className = 'sc-new'; sec.innerHTML = `<h2>Not played yet</h2><div>${fresh.map(([g])=>`<button data-g="${g.id}">${ico(g)}<span>${g.title}</span></button>`).join('')}</div>`;
+    sec.onclick = e=>{ const b = e.target.closest('[data-g]'); if(b) go(b.dataset.g); }; body.appendChild(sec);
+  }
+  if(games){
+    const reset = document.createElement('button'); reset.className = 'danger'; reset.textContent = 'Reset all high scores';
+    reset.onclick = ()=>Shell.modal({title:'Reset scores?', text:'This clears every best time, score and streak, and your level progress and stars in Color Sort and Parking Jam. It can\u2019t be undone.', buttons:[{label:'Keep them'}, {label:'Reset', danger:true, onClick:()=>{ STATS = {}; Stats.save(); renderScores(); }}]});
+    body.appendChild(reset);
+  }
 }
 
-
-/* ---------------- Bubble Pop ---------------- */
 const BUB = ['#FF5D8F','#FFC83D','#2EC4A6','#4D8DFF','#B69CFF','#FF8A2B'];
 const bubble = {
   id:'bubble', title:'Bubble Pop', color:'#7EDFE8', blurb:'Aim, bounce and pop',
@@ -3090,7 +3150,7 @@ const HOW = {
   tripeaks:['Clear the three peaks by playing cards one rank above or below the card on the waste pile.', 'Only uncovered cards can be played. If nothing fits, turn over a stock card.', 'Each card in a row scores more. Turning a stock card resets the streak.', 'In Classic, King and Ace connect. In No wrap they don’t.'],
   mahjong:['Remove tiles in matching pairs until the board is empty.', 'A tile is free when nothing lies on top of it and its left or right side is open.', 'Stuck? Shuffle mixes the tiles that are left.'],
   sudoku:['Fill the grid so every row, column and 3×3 box holds 1 to 9 exactly once.', 'Tap a square, then a number. Notes mode pencils in candidates, and Auto fills them all in.', 'A hint solves one square and adds 30 seconds to your time.'],
-  mines:['Uncover every square that has no mine. A number tells you how many mines touch it.', 'Long-press or right-click to plant a flag, or switch on Flag mode.', 'Tap a number whose flags are all placed to open the squares around it.', 'Your first tap is always safe.'],
+  mines:['Uncover every square that has no mine. A number tells you how many mines touch it.', 'Long-press or right-click to plant a flag, or switch from Dig to Flag below the board.', 'Tap a number whose flags are all placed to open the squares around it.', 'Your first tap is always safe.'],
   '2048':['Swipe to slide every tile. Two tiles with the same number merge into one.', 'Each move adds a new 2 or 4. Reach the goal tile: 256 on 3×3, 2048 on 4×4, 4096 on 5×5.', 'Keep going after the goal for a high score. The game ends when nothing can move.'],
   blocks:['Drag the pieces onto the board. Full rows and columns clear.', 'Pieces can’t be rotated. Clearing several lines at once, or on back-to-back turns, scores extra.', 'The game ends when none of the pieces fits.'],
   bubble:['Drag to aim and release to shoot. Three or more touching bubbles of one color pop.', 'Bubbles left hanging fall for bonus points. Swap trades your bubble for the next one.', 'Clear the board to win. You lose if the bubbles cross the dashed line.'],
@@ -3103,7 +3163,7 @@ GAMES.forEach(g=>{ g.how = HOW[g.id]; });
 $('#toScores').onclick = ()=>go('scores');
 $('#toSettings').onclick = openSettings;
 $('#hud').addEventListener('click', e=>{ if(e.target.closest('.lvl')) Levels.open(); });
-$('#toScores2').onclick = ()=>go('scores');
+$('#gmenu').onclick = openMenu;
 $('#back').onclick = ()=>go('');
 $('#back2').onclick = ()=>go('');
 window.addEventListener('hashchange', route);
@@ -3117,7 +3177,7 @@ document.addEventListener('keydown', e=>{
 });
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden){ Clock.pause(); saveCurrent(); }
-  else if(current && current.started && !current.over) Clock.run();
+  else if(current && current.started && !current.over && !$('#modal') && !$('#lvsheet')) Clock.run();
 });
 window.addEventListener('pagehide', saveCurrent);
 artDefs();
