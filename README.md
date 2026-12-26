@@ -22,9 +22,11 @@ With every release, raise `VERSION` in `sw.js`. Phones then offer the new versio
 
 | File | What it does |
 | --- | --- |
-| `index.html` | All games, styles and scores |
+| `index.html` | All games and scores |
+| `style.css` | The look: rooms, boards, buttons, light and dark |
+| `art.js` | Drawn artwork: room colours, court cards, start-screen pictures, scenery |
+| `img/grain.png` | The felt texture |
 | `sw.js` | Keeps the app on the device |
-| `icons/icon.svg` | Source of the PNG icons |
 
 Run it locally with `python3 -m http.server`.
 
