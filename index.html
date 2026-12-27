@@ -27,21 +27,21 @@
         <h1 class="logo"><span data-t="Pocket">Pocket</span> <span data-t="Parlor">Parlor</span></h1>
       </div>
     </header>
-    <button class="upd" id="update" hidden>New version ready. Tap to reload</button>
+    <button class="upd" id="update" hidden data-say="New version ready. Tap to reload">New version ready. Tap to reload</button>
     <div id="cont"></div>
     <div class="tiles" id="tiles"></div>
    </div>
-   <footer class="toolbar"><button class="tool" id="toScores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.8 4.2M16 6h3.5a3 3 0 0 1-3.8 4.2"/><path d="M12 13v3M8.5 20h7M9.5 16h5v4h-5z"/></svg><span>High scores</span></button><button class="tool" id="toSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Settings</span></button></footer>
+   <footer class="toolbar"><button class="tool" id="toScores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.8 4.2M16 6h3.5a3 3 0 0 1-3.8 4.2"/><path d="M12 13v3M8.5 20h7M9.5 16h5v4h-5z"/></svg><span data-say="High scores">High scores</span></button><button class="tool" id="toSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span data-say="Settings">Settings</span></button></footer>
   </section>
 
   <section class="screen" id="game" hidden>
     <header class="topbar">
-      <button class="icon-btn" id="back" aria-label="Back to games">
+      <button class="icon-btn" id="back" aria-label="Back to games" data-aria="Back to games">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
       <div class="gname"><h1 class="gtitle" id="gtitle"></h1><p id="gmode"></p></div>
       <div class="hud" id="hud" aria-live="off"></div>
-      <button class="icon-btn" id="help" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.600a4 4 0 1 1 5.800 3.600c-1.200.6-1.800 1.300-1.800 2.600"/><path d="M12 19.200v.1"/></svg></button>
+      <button class="icon-btn" id="help" aria-label="How to play" data-aria="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.600a4 4 0 1 1 5.800 3.600c-1.200.6-1.800 1.300-1.800 2.600"/><path d="M12 19.200v.1"/></svg></button>
     </header>
     <main class="stage" id="stage"></main>
     <footer class="toolbar" id="tools"></footer>
@@ -49,15 +49,16 @@
 
   <section class="screen" id="scores" hidden>
     <header class="topbar">
-      <button class="icon-btn" id="back2" aria-label="Back to games">
+      <button class="icon-btn" id="back2" aria-label="Back to games" data-aria="Back to games">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <h1 class="gtitle">High scores</h1>
+      <h1 class="gtitle" data-say="High scores">High scores</h1>
     </header>
     <div class="scores-body" id="scoresBody"></div>
   </section>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="lang.js"></script>
 <script src="art.js"></script>
 <script>
 'use strict';
@@ -68,7 +69,7 @@ const store = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const fmt = ms => { const s = Math.floor((ms||0)/1000), h = Math.floor(s/3600), m = Math.floor(s/60)%60, ss = String(s%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${ss}` : `${m}:${ss}`; };
-const num = n => Number(n||0).toLocaleString('en-US');
+const num = n => Number(n||0).toLocaleString(LANG === 'de' ? 'de-DE' : 'en-US');
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 const ICONS = {
@@ -129,7 +130,7 @@ const Stats = {
     if(r.score != null && (s.bestScore == null || r.score > s.bestScore)){ if(s.won > 1) nb.push('New high score'); s.bestScore = r.score; }
     if(r.moves != null && (s.bestMoves == null || r.moves < s.bestMoves)){ if(s.won > 1) nb.push('Fewest moves yet'); s.bestMoves = r.moves; }
     if(s.won === 1) nb.push('First win');
-    if(s.streak >= 3) nb.push(`${s.streak} wins in a row`);
+    if(s.streak >= 3) nb.push(say('{n} wins in a row', {n:s.streak}));
     this.save(); return nb;
   },
   score(k, score, tile){
@@ -226,12 +227,14 @@ function seeded(seed, fn){
 function deal(g, v){
   if(v === 'levels' && g.levelInfo) seeded((g.id === 'bottles' ? 7919 : 104729)*Levels.sel(g.id) + 4242, ()=>g.newGame(v));
   else g.newGame(v);
+  g.first = g.sameDeal ? JSON.stringify(g.serialize()) : null;
 }
 const starSVG = on=>`<svg viewBox="0 0 20 20" class="${on ? 'on' : ''}" aria-hidden="true"><path d="${SYM[1]}"${on ? ' fill="url(#gold)"' : ''}/></svg>`;
-const starsHTML = (k, big)=>`<span class="st${big ? ' big' : ''}" role="img" aria-label="${k} of 3 stars">${starSVG(k > 0)}${starSVG(k > 1)}${starSVG(k > 2)}</span>`;
+const starsHTML = (k, big)=>`<span class="st${big ? ' big' : ''}" role="img" aria-label="${say('{k} of 3 stars', {k})}">${starSVG(k > 0)}${starSVG(k > 1)}${starSVG(k > 2)}</span>`;
 /* Level mode (Color Sort, Parking Jam). Progress and stars live with the scores, so they sync too.
    level = the next level to beat; stars = one digit per cleared level. */
 const Levels = {
+  COUNT:60,   /* designed levels per game; whoever clears them all can go on, at full difficulty */
   pick:{},
   rec(id){ return STATS[id + ':levels'] || {}; },
   top(id){ return this.rec(id).level || 1; },
@@ -253,17 +256,17 @@ const Levels = {
     const g = current; if(!g || !g.levelInfo) return;
     this.close();
     const id = g.id, top = this.top(id), live = g.variant === 'levels' && g.started && !g.over ? g.lvl : 0;
-    const hero = live || top, info = g.levelInfo(hero), n = Math.ceil(Math.max(top + 6, 20)/5)*5;
+    const hero = live || top, info = g.levelInfo(hero), n = Math.max(this.COUNT, Math.ceil((top + 4)/5)*5);
     const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="11" width="13" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
     let grid = '';
     for(let i=1;i<=n;i++){
       const st = this.stars(id, i), cls = i < top ? 'done' : i === top ? 'cur' : 'lock';
-      grid += `<button class="lv-node ${cls}${i === live ? ' now' : ''}" data-n="${i}" aria-label="Level ${i}, ${cls === 'lock' ? 'locked' : cls === 'cur' ? 'next up' : st + ' of 3 stars'}"><b>${i}</b>${cls === 'done' ? starsHTML(st) : cls === 'cur' ? '<small>Play</small>' : lock}</button>`;
+      grid += `<button class="lv-node ${cls}${i === live ? ' now' : ''}" data-n="${i}" aria-label="${say('Level {n}', {n:i})}, ${cls === 'lock' ? say('locked') : cls === 'cur' ? say('next up') : say('{k} of 3 stars', {k:st})}"><b>${i}</b>${cls === 'done' ? starsHTML(st) : cls === 'cur' ? `<small>${say('Play')}</small>` : lock}</button>`;
     }
-    const w = document.createElement('div'); w.id = 'lvsheet'; w.className = 'lv-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', g.title + ' levels');
-    w.innerHTML = `<div class="lv-in"><header class="topbar"><button class="icon-btn" data-x="1" aria-label="Close levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="gtitle">Levels</h1><div class="hud"><b>${this.sum(id)}</b><small>of ${(top - 1)*3} stars</small></div></header>
-      <div class="lv-hero"><span class="txt"><small>${live ? 'In progress' : 'Up next'}</small><strong>Level ${hero}</strong><span>${info.desc}</span></span><span class="gos">${live ? `<button class="go again" data-n="${hero}" data-r="1">Restart</button>` : ''}<button class="go" data-n="${hero}">${live ? 'Resume' : 'Play'}</button></span></div>
-      <div class="lv-body"><p class="lv-note">${starsHTML(3)}<span>Finish without hints${id === 'bottles' ? ', undo or an extra bottle' : ' or undo'} for 3 stars.</span></p>
+    const w = document.createElement('div'); w.id = 'lvsheet'; w.className = 'lv-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', say('{g} levels', {g:say(g.title)}));
+    w.innerHTML = `<div class="lv-in"><header class="topbar"><button class="icon-btn" data-x="1" aria-label="${say('Close levels')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="gtitle">${say('Levels')}</h1><div class="hud"><b>${this.sum(id)}</b><small>${say('of {n} stars', {n:Math.max(this.COUNT, top - 1)*3})}</small></div></header>
+      <div class="lv-hero"><span class="txt"><small>${say(live ? 'In progress' : 'Up next')}</small><strong>${say('Level {n}', {n:hero})}</strong><span>${info.desc}</span></span><span class="gos">${live ? `<button class="go again" data-n="${hero}" data-r="1">${say('Restart')}</button>` : ''}<button class="go" data-n="${hero}">${say(live ? 'Resume' : 'Play')}</button></span></div>
+      <div class="lv-body"><p class="lv-note">${starsHTML(3)}<span>${say(id === 'bottles' ? 'Finish without hints, undo or an extra bottle for 3 stars.' : 'Finish without hints or undo for 3 stars.')}</span></p>
       <div class="lv-grid">${grid}</div></div></div>`;
     w.addEventListener('click', e=>{
       if(e.target.closest('[data-x]')){ this.dismiss(); return; }
@@ -275,11 +278,11 @@ const Levels = {
   },
   choose(n, el, again){
     const g = current, id = g.id, top = this.top(id);
-    if(n > top){ el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); Shell.toast(`Clear level ${top} to unlock more`); return; }
+    if(n > top){ el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); Shell.toast(say('Clear level {n} to unlock more', {n:top})); return; }
     const mid = g.started && !g.over;
     if(mid && !again && g.lvl === n){ this.close(); return; }
     const start = ()=>{ this.close(); this.pick[id] = n; startNew('levels'); };
-    if(mid && !again) Shell.modal({title:`Play level ${n}?`, text:'The level you are playing now will end.', buttons:[{label:'Keep playing'}, {label:'Play', primary:true, onClick:start}]});
+    if(mid && !again) Shell.modal({title:say('Play level {n}?', {n}), text:'The level you are playing now will end.', buttons:[{label:'Keep playing'}, {label:'Play', primary:true, onClick:start}]});
     else start();
   }
 };
@@ -293,31 +296,40 @@ const Progress = {
   async copy(){
     const c = this.code();
     try{ await navigator.clipboard.writeText(c); closeModal(); Shell.toast('Progress code copied'); }
-    catch(e){ Shell.modal({title:'Your progress', text:'Copy this code and keep it somewhere safe.', body:`<textarea class="code" readonly aria-label="Progress code">${c}</textarea>`, buttons:[{label:'Done', primary:true}], onOpen(m){ m.querySelector('.code').select(); }}); }
+    catch(e){ Shell.modal({title:'Your progress', text:'Copy this code and keep it somewhere safe.', body:`<textarea class="code" readonly aria-label="${say('Progress code')}">${c}</textarea>`, buttons:[{label:'Done', primary:true}], onOpen(m){ m.querySelector('.code').select(); }}); }
   },
   paste(){
     let box;
-    Shell.modal({title:'Add progress', text:'Paste a progress code. Your best results and levels from both are kept.', body:'<textarea class="code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Progress code"></textarea>',
+    Shell.modal({title:'Add progress', text:'Paste a progress code. Your best results and levels from both are kept.', body:'<textarea class="code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="' + say('Progress code') + '"></textarea>',
       buttons:[{label:'Cancel'}, {label:'Add', primary:true, onClick:()=>{
         const d = this.read(box.value); if(!d){ Shell.toast('That is not a complete progress code'); return; }
         Stats.merge(d); Stats.save(); refreshViews(); if(current) updateHud(); Shell.toast('Progress added');
       }}], onOpen(m){ box = m.querySelector('.code'); box.focus(); }});
   }
 };
+/* English or German: the choice in the settings, otherwise the language of the phone */
+function applyLang(){
+  LANG = prefs.lang || (/^de\b/i.test(navigator.language || '') ? 'de' : 'en');
+  document.documentElement.lang = LANG; $('#hud').dataset.g = '';
+  document.querySelectorAll('[data-say]').forEach(e=>{ e.textContent = say(e.dataset.say); });
+  document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label', say(e.dataset.aria)));
+}
 function openSettings(){
-  const seg = (k, label, opts)=>`<div class="seg" role="radiogroup" aria-label="${label}" data-k="${k}">${opts.map(([v, l, a])=>`<button role="radio" data-v="${v}" aria-checked="${String(prefs[k] || '') === v}"${a ? ` aria-label="${a}"` : ''}>${l}</button>`).join('')}</div>`;
+  const seg = (k, label, opts)=>`<div class="seg" role="radiogroup" aria-label="${say(label)}" data-k="${k}">${opts.map(([v, l, a])=>`<button role="radio" data-v="${v}" aria-checked="${(k === 'lang' ? LANG : String(prefs[k] || '')) === v}"${a ? ` aria-label="${say(a)}"` : ''}>${say(l)}</button>`).join('')}</div>`;
   const suits = c=>['s', 'h', 'c', 'd'].map((x, i)=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${SUIT_PATH[x]}" fill="${c[i]}"/></svg>`).join('');
   Shell.modal({title:'Settings',
-    body:`<div class="set-row"><span>Sound effects</span><button class="switch" role="switch" aria-label="Sound effects" aria-checked="${!!prefs.sound}"><i></i></button></div>
-      <div class="set-row"><span>Theme</span>${seg('theme', 'Theme', [['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
-      <div class="set-row"><span>Card colors</span>${seg('deck', 'Card colors', [['', suits(['#2B1E4A', '#DB2149', '#2B1E4A', '#DB2149']), 'Two colors'], ['4', suits(['#2B1E4A', '#DB2149', '#138A4E', '#1D63D8']), 'Four colors, one per suit']])}</div>
-      <div class="set-box"><b>Your progress</b><p>Scores and levels are stored on this device only. Copy them as a code to keep a backup or to move them to another device.</p><div class="acts"><button data-p="out">Copy code</button><button data-p="in">Paste code</button></div></div>`,
+    body:`<div class="set-row"><span>${say('Language')}</span>${seg('lang', 'Language', [['en', 'English'], ['de', 'Deutsch']])}</div>
+      <div class="set-row"><span>${say('Sound effects')}</span><button class="switch" role="switch" aria-label="${say('Sound effects')}" aria-checked="${!!prefs.sound}"><i></i></button></div>
+      <div class="set-row"><span>${say('Theme')}</span>${seg('theme', 'Theme', [['', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+      <div class="set-row"><span>${say('Card colors')}</span>${seg('deck', 'Card colors', [['', suits(['#2B1E4A', '#DB2149', '#2B1E4A', '#DB2149']), 'Two colors'], ['4', suits(['#2B1E4A', '#DB2149', '#138A4E', '#1D63D8']), 'Four colors, one per suit']])}</div>
+      <div class="set-box"><b>${say('Your progress')}</b><p>${say('Scores and levels are stored on this device only. Copy them as a code to keep a backup or to move them to another device.')}</p><div class="acts"><button data-p="out">${say('Copy code')}</button><button data-p="in">${say('Paste code')}</button></div></div>`,
     onOpen(m){ m.addEventListener('click', e=>{
       const b = e.target.closest('button'); if(!b) return;
       if(b.dataset.p){ b.dataset.p === 'out' ? Progress.copy() : Progress.paste(); return; }
       if(b.classList.contains('switch')){ prefs.sound = prefs.sound ? '' : '1'; store.set('pp-prefs', prefs); b.setAttribute('aria-checked', !!prefs.sound); Sfx.play('pop'); return; }
       const k = b.parentNode.dataset.k; if(!k) return;
       prefs[k] = b.dataset.v; store.set('pp-prefs', prefs);
+      if(k === 'lang'){ applyLang(); if(current){ $('#gtitle').textContent = say(current.title); renderChrome(); } refreshViews(); openSettings(); return; }
       b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
       applyTheme();
     }); }
@@ -337,26 +349,26 @@ const Shell = {
     setTimeout(()=>showEnd(g, false, r, r.badges||[]), 650);
   },
   toast(msg){
-    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    const t = $('#toast'); t.textContent = say(msg); t.classList.add('show');
     clearTimeout(this._tt); this._tt = setTimeout(()=>t.classList.remove('show'), 1900);
   },
-  help(g){ this.modal({title:'How to play', body:`<ul class="how">${(g.how || []).map(x=>`<li>${x}</li>`).join('')}</ul>`, buttons:[{label:'Got it', primary:true}]}); },
+  help(g){ this.modal({title:'How to play', body:`<ul class="how">${(g.how || []).map(x=>`<li>${say(x)}</li>`).join('')}</ul>`, buttons:[{label:'Got it', primary:true}]}); },
   /* Questions and menus slide up from the bottom, within reach of the thumb. center: the result of a game.
      Every dialog closes with a tap outside, the X, Escape or a swipe down; nothing happens then. */
   modal({title, text, lines, badges, buttons, body, onOpen, cup, center}){
-    closeModal();
+    closeModal(); title = say(title); text = say(text);
     const w = document.createElement('div'); w.className = 'modal-wrap' + (center ? '' : ' sheet'); w.id = 'modal';
     const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label', title);
     if(cup) m.classList.add('cupped');
-    let html = `<button class="x" aria-label="${center ? 'See the board' : 'Close'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` + (cup ? TROPHY_SVG : '') + `<h2>${title}</h2>`;
+    let html = `<button class="x" aria-label="${say(center ? 'See the board' : 'Close')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` + (cup ? TROPHY_SVG : '') + `<h2>${title}</h2>`;
     if(text) html += `<p>${text}</p>`;
     if(body) html += body;
-    if(lines && lines.length) html += `<div class="lines">${lines.map(([a,b])=>`<div class="line"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
-    if(badges && badges.length) html += `<div class="badges">${badges.map(b=>`<span class="badge">${b}</span>`).join('')}</div>`;
+    if(lines && lines.length) html += `<div class="lines">${lines.map(([a,b])=>`<div class="line"><span>${say(a)}</span><b>${say(b)}</b></div>`).join('')}</div>`;
+    if(badges && badges.length) html += `<div class="badges">${badges.map(b=>`<span class="badge">${say(b)}</span>`).join('')}</div>`;
     if(buttons && buttons.length) html += `<div class="btns"></div>`;
     m.innerHTML = html;
-    const bx = m.querySelector('.btns');
-    (buttons || []).forEach(b=>{ const el = document.createElement('button'); el.textContent = b.label; if(b.primary) el.className = 'primary'; if(b.danger) el.className = 'risk'; el.onclick = ()=>{ closeModal(); b.onClick && b.onClick(); }; bx.appendChild(el); });
+    const bx = m.querySelector('.btns'); if(bx && buttons.length > 2) bx.classList.add('many');
+    (buttons || []).forEach(b=>{ const el = document.createElement('button'); el.textContent = say(b.label); if(b.primary) el.className = 'primary'; if(b.danger) el.className = 'risk'; el.onclick = ()=>{ closeModal(); b.onClick && b.onClick(); }; bx.appendChild(el); });
     m.querySelector('.x').onclick = closeModal;
     const born = performance.now(); w.addEventListener('click', e=>{ if(e.target === w && performance.now() - born > 350) closeModal(); });
     if(!center) this.swipe(m);
@@ -379,15 +391,31 @@ function closeModal(){
   w.id = ''; w.classList.add('bye'); w.setAttribute('aria-hidden', 'true'); setTimeout(()=>w.remove(), reduced() ? 0 : 180);
   if(Shell.held){ Shell.held = false; if(current && current.started && !current.over && !$('#lvsheet') && !document.hidden) Clock.run(); }
 }
+/* No move left, but the game is not over: always the same three ways out, plus the help a game may have (shuffle, extra bottle) */
+function stuck(g, {title, text, help}){
+  if(current !== g || g.over || $('#modal') || $('#lvsheet')) return;
+  const b = help ? [{...help, primary:true}, {label:'Restart', onClick:()=>restart()}] : [{label:'Restart', primary:true, onClick:()=>restart()}];
+  if(g.undoStack && g.undoStack.length && !(g.st && g.st.undos === 0)) b.splice(1, 0, {label:'Undo move', onClick:()=>{ g.aid |= 1; g.undo(); }});
+  b.push({label:'Back to menu', onClick:()=>go('')});
+  Shell.modal({title:title || 'No moves left', text, buttons:b});
+}
+/* the same cards or the same level once more; games without a fixed deal just start afresh */
+function restart(){
+  const g = current; if(!g) return;
+  const first = g.first; if(g.levelInfo || !first){ startNew(g.variant); return; }
+  if(g.started && !g.over) Stats.loss(g.statKey());
+  clearSave(g); Clock.reset(0); g.aid = 0; g.won = false;
+  g.restore(JSON.parse(first)); g.started = false; g.first = first; renderChrome();
+}
 function showEnd(g, won, r, nb){
   if(current !== g) return;
   const lv = g.variant === 'levels';
   Shell.modal({
     center: true, cup: won && !lv,
-    title: won ? (lv ? `Level ${g.lvl} cleared!` : 'You won!') : (r.title || 'Game over'),
+    title: won ? (lv ? say('Level {n} cleared!', {n:g.lvl}) : 'You won!') : (r.title || 'Game over'),
     text: lv && won && g.got < 3 ? 'Finish without help next time for all 3 stars.' : r.text, lines: r.lines, badges: nb,
     body: lv && won ? starsHTML(g.got, true) : '',
-    buttons:[lv ? {label:'Levels', onClick:()=>Levels.open()} : g.variants.length > 1 ? {label:'Difficulty', onClick:()=>askNew()} : {label:'All games', onClick:()=>go('')}, {label:lv ? (won ? 'Next level' : 'Try again') : 'Play again', primary:true, onClick:()=>startNew(g.variant)}]
+    buttons:[{label:'Back to menu', onClick:()=>go('')}, won ? {label:lv ? 'Next level' : 'Play again', primary:true, onClick:()=>startNew(g.variant)} : {label:'Restart', primary:true, onClick:()=>restart()}]
   });
 }
 function confetti(){
@@ -408,7 +436,7 @@ const saveKey = g => 'pp-save-' + g.id;
 function clearSave(g){ store.del(saveKey(g)); }
 function saveCurrent(){
   const g = current; if(!g) return;
-  if(g.started && !g.over) store.set(saveKey(g), {variant:g.variant, lvl:g.variant === 'levels' ? g.lvl : undefined, aid:g.aid || undefined, elapsed:Clock.ms(), data:g.serialize()});
+  if(g.started && !g.over) store.set(saveKey(g), {variant:g.variant, lvl:g.variant === 'levels' ? g.lvl : undefined, aid:g.aid || undefined, elapsed:Clock.ms(), first:g.first || undefined, data:g.serialize()});
   else clearSave(g);
 }
 const lastHud = {};
@@ -416,7 +444,7 @@ function updateHud(){
   const g = current; if(!g) return;
   const [v, l] = g.hud(), hud = $('#hud'), b = hud.firstChild, same = hud.dataset.g === g.id;
   if(same && b && b.textContent === String(v)) return;
-  hud.dataset.g = g.id; hud.innerHTML = `<b${same ? ' class="bump"' : ''}>${v}</b><small>${l}</small>`;
+  hud.dataset.g = g.id; hud.innerHTML = `<b${same ? ' class="bump"' : ''}>${v}</b><small>${sayN(v, l)}</small>`;
 }
 const reduced = ()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* little celebratory spark burst, positioned inside the game stage */
@@ -441,18 +469,18 @@ function renderTools(){
   const g = current; if(!g) return;
   /* after a game the way on is the one highlighted button */
   const done = g.over, lv = !!g.levelInfo;
-  const tools = [lv ? (done ? {id:'go', label:g.won ? 'Next level' : 'Try again', icon:g.won ? 'next' : 'new', cta:true} : {id:'levels', label:'Levels', icon:'levels'}) : {id:'new', label:'New game', icon:'new', cta:done}].concat(g.tools());
+  const tools = [lv ? (done ? {id:'go', label:g.won ? 'Next level' : 'Restart', icon:g.won ? 'next' : 'new', cta:true} : {id:'levels', label:'Levels', icon:'levels'}) : {id:'new', label:'New game', icon:'new', cta:done}].concat(g.tools());
   $('#tools').classList.toggle('many', tools.length > 4);
   const bar = $('#tools'); bar.innerHTML = '';
   for(const t of tools){
     const b = document.createElement(t.pair ? 'div' : 'button'); b.className = 'tool' + (t.on ? ' on' : '') + (t.cta ? ' cta' : '');
     if(t.pair){
       /* two ways to tap, always both in view */
-      b.className = 'duo' + (t.disabled ? ' off' : ''); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'What a tap does');
-      t.pair.forEach(([label, ic], i)=>{ const x = document.createElement('button'); x.innerHTML = icon(ic) + `<span>${label}</span>`; x.disabled = !!t.disabled; x.setAttribute('aria-pressed', !!t.on === !!i ? 'true' : 'false'); x.onclick = ()=>{ if(!!t.on !== !!i) g.tool(t.id); }; b.appendChild(x); });
+      b.className = 'duo' + (t.disabled ? ' off' : ''); b.setAttribute('role', 'group'); b.setAttribute('aria-label', say('What a tap does'));
+      t.pair.forEach(([label, ic], i)=>{ const x = document.createElement('button'); x.innerHTML = icon(ic) + `<span>${say(label)}</span>`; x.disabled = !!t.disabled; x.setAttribute('aria-pressed', !!t.on === !!i ? 'true' : 'false'); x.onclick = ()=>{ if(!!t.on !== !!i) g.tool(t.id); }; b.appendChild(x); });
       bar.appendChild(b); continue;
     }
-    b.innerHTML = icon(t.icon) + `<span>${t.label}</span>`;
+    b.innerHTML = icon(t.icon) + `<span>${say(t.label)}</span>`;
     if(t.on != null) b.setAttribute('aria-pressed', t.on ? 'true' : 'false');
     if(t.disabled) b.disabled = true;
     b.onclick = ()=>{ if(t.id === 'new') askNew(); else if(t.id === 'levels') Levels.open(); else if(t.id === 'go') startNew('levels'); else { if(t.id === 'undo') g.aid |= 1; else if(t.id === 'hint') g.aid |= 2; g.tool(t.id); } };
@@ -461,23 +489,25 @@ function renderTools(){
 }
 function renderVariants(){
   const g = current;
-  $('#gmode').textContent = g.levelInfo ? `Level ${g.lvl || 1}` : g.variants.length > 1 ? g.variants.find(x=>x.id === g.variant).label : '';
+  $('#gmode').textContent = g.levelInfo ? say('Level {n}', {n:g.lvl || 1}) : g.variants.length > 1 ? say(g.variants.find(x=>x.id === g.variant).label) : '';
 }
 /* what a mode is like, in a few words */
 function modeInfo(g, v){
   const T = {klondike:{d1:'Turn one card at a time', d3:'Turn three cards at a time'}, spider:{1:'Cards of one suit', 2:'Cards of two suits', 4:'Cards of all four suits'},
-    tripeaks:{wrap:'King and Ace connect', nowrap:'King and Ace don\u2019t connect'}, sudoku:{easy:'About 40 numbers given', medium:'About 32 numbers given', hard:'About 27 numbers given', expert:'About 23 numbers given'},
-    blocks:{big:'Large board, 10 \u00D7 10', classic:'Usual board, 8 \u00D7 8'}};
-  if(T[g.id]) return T[g.id][v] || '';
-  if(g.id === 'mines'){ const m = MINES[v]; return `${m.C*m.R} squares, ${m.M} mines`; }
-  if(g.id === '2048') return `${T48[v][0]} \u00D7 ${T48[v][0]} board, reach ${num(T48[v][1])}`;
-  if(g.id === 'mahjong') return `${MJ_LAYOUTS[v].reduce((a, l)=>a + l.length, 0)} tiles${v === 'turtle' ? ', the classic turtle' : ''}`;
-  if(g.id === 'bubble') return `${g.CFG[v].n} colors, ${g.CFG[v].rows} rows`;
+    tripeaks:{wrap:'King and Ace connect', nowrap:'King and Ace don\u2019t connect'}, blocks:{big:'Large board, 10 \u00D7 10', classic:'Usual board, 8 \u00D7 8'}};
+  if(T[g.id]) return say(T[g.id][v]);
+  if(g.id === 'sudoku') return say('About {n} numbers given', {n:{easy:40, medium:32, hard:27, expert:23}[v]});
+  if(g.id === 'mines'){ const m = MINES[v]; return say('{n} squares, {m} mines', {n:m.C*m.R, m:m.M}); }
+  if(g.id === '2048') return say('{n} \u00D7 {n} board, reach {g}', {n:T48[v][0], g:num(T48[v][1])});
+  if(g.id === 'mahjong') return say(v === 'turtle' ? '{n} tiles, the classic turtle' : '{n} tiles', {n:MJ_LAYOUTS[v].reduce((a, l)=>a + l.length, 0)});
+  if(g.id === 'bubble') return say('{n} colors, {m} rows', {n:g.CFG[v].n, m:g.CFG[v].rows});
   return '';
 }
 /* the mode last played; games that only have levels ignore an older choice */
 const modeOf = g=>g.variants.some(v=>v.id === prefs[g.id]) ? prefs[g.id] : g.defaultVariant;
-const shortBest = (g, s)=>{ const b = s && g.homeBest(s); return b ? b.replace(/ (score|time)/, '').replace(/Fewest moves (.*)/, 'Best $1 moves') : ''; };
+/* the best result of a mode as plain text: a time, a score or a number of moves */
+const bestOf = (g, s)=>s && g.homeBest(s) || '';
+const shortBest = (g, s)=>{ const v = bestOf(g, s); return v && say('Best {v}', {v}); };
 function renderChrome(){ renderVariants(); updateHud(); renderTools(); }
 /* a new game starts with one tap on how hard it should be */
 function askNew(){
@@ -488,7 +518,7 @@ function askNew(){
     else startNew(g.variant);
     return;
   }
-  Shell.modal({title:'New game', text, body:`<div class="modes">${g.variants.map(v=>`<button data-v="${v.id}"${v.id === g.variant ? ' class="now"' : ''}><span><b>${v.label}</b><small>${modeInfo(g, v.id)}</small></span><em>${shortBest(g, STATS[g.id + ':' + v.id])}</em></button>`).join('')}</div>`, onOpen(m){
+  Shell.modal({title:'New game', text, body:`<div class="modes">${g.variants.map(v=>`<button data-v="${v.id}"${v.id === g.variant ? ' class="now"' : ''}><span><b>${say(v.label)}</b><small>${modeInfo(g, v.id)}</small></span><em>${shortBest(g, STATS[g.id + ':' + v.id])}</em></button>`).join('')}</div>`, onOpen(m){
     m.addEventListener('click', e=>{ const b = e.target.closest('[data-v]'); if(b){ closeModal(); startNew(b.dataset.v); } });
   }});
 }
@@ -504,14 +534,14 @@ function closeCurrent(){ Levels.close(); if(current){ saveCurrent(); current.unm
 function openGame(g){
   if(current === g) return;
   closeCurrent(); current = g; g.won = false; prefs.last = g.id; store.set('pp-prefs', prefs); setRoom(g); showScreen('game');
-  $('#gtitle').textContent = g.title;
+  $('#gtitle').textContent = say(g.title);
   document.documentElement.style.setProperty('--accent', g.color);
   const stage = $('#stage'); stage.innerHTML = ''; stage.className = 'stage';
   g.mount(stage);
   const saved = store.get(saveKey(g), null);
   let ok = false;
   if(saved && g.variants.some(v=>v.id === saved.variant)){
-    try{ g.variant = saved.variant; if(saved.lvl) Levels.pick[g.id] = saved.lvl; g.aid = saved.aid || 0; g.restore(saved.data); Clock.reset(saved.elapsed||0); Clock.run(); ok = true; }
+    try{ g.variant = saved.variant; if(saved.lvl) Levels.pick[g.id] = saved.lvl; g.aid = saved.aid || 0; g.first = saved.first || null; g.restore(saved.data); Clock.reset(saved.elapsed||0); Clock.run(); ok = true; }
     catch(e){ clearSave(g); }
   }
   if(!ok){ Clock.reset(0); g.aid = 0; deal(g, modeOf(g)); }
@@ -535,6 +565,7 @@ const RANK = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const SUIT = {s:'\u2660\uFE0E', h:'\u2665\uFE0E', d:'\u2666\uFE0E', c:'\u2663\uFE0E'};
 const isRed = c => c.s === 'h' || c.s === 'd';
 const SUIT_NAME = {s:'spades', h:'hearts', d:'diamonds', c:'clubs'}, RANK_NAME = ['','Ace','2','3','4','5','6','7','8','9','10','Jack','Queen','King'];
+const cardName = c=>say('{r} of {s}', {r:say(RANK_NAME[c.r]), s:say(SUIT_NAME[c.s])});
 const suitSVG = (s, cls)=>`<svg class="${cls}" viewBox="0 0 20 20" aria-hidden="true"><path d="${SUIT_PATH[s]}"/></svg>`;
 const topOf = p => p.cards[p.cards.length-1];
 function makeDeck(suits, copies){
@@ -601,10 +632,10 @@ class CardGame {
     const prev = el._k; el._k = k; clearTimeout(el._ft);
     const face = ()=>{
       const keep = ['fly', 'tp-dim', 'hintc', 'under'].filter(x=>el.classList.contains(x)).map(x=>' ' + x).join('');
-      if(!c.up){ el.className = 'card down' + keep; el.innerHTML = ''; el.setAttribute('aria-label','face-down card'); return; }
+      if(!c.up){ el.className = 'card down' + keep; el.innerHTML = ''; el.setAttribute('aria-label',say('face-down card')); return; }
       el.className = 'card s' + c.s + (isRed(c) ? ' red' : '') + (c.r > 10 ? ' court' : '') + keep;
       el.innerHTML = `<span class="r${c.r === 10 ? ' t' : ''}">${RANK[c.r]}</span>${suitSVG(c.s, 's')}${c.r > 10 ? `<span class="pt">${courtSVG(c.r, isRed(c))}</span>` : suitSVG(c.s, 'b')}`;
-      el.setAttribute('aria-label', RANK_NAME[c.r] + ' of ' + SUIT_NAME[c.s]);
+      el.setAttribute('aria-label', cardName(c));
     };
     if(!prev || reduced()){ face(); return; }
     /* turn the card over instead of swapping its face in one frame */
@@ -835,12 +866,12 @@ class CardGame {
   }
   checkDead(){
     if(this.over || this.auto || !this.st || current !== this || $('#modal')) return;
-    const r = this.search(2500);
+    if(this.canDeal && this.canDeal()) return;
+    const r = this.search(this.deadBudget || 2500);
     if(r.exhausted) this.deadlock();
   }
   deadlock(){
-    Shell.modal({title:'No moves left', text:this.deadText || 'Nothing in this deal can reach the foundations or uncover a card anymore.',
-      buttons:[{label:'Undo', onClick:()=>this.undo()}, {label:'New game', primary:true, onClick:()=>startNew(this.variant)}]});
+    stuck(this, {text:this.deadText || 'Nothing in this deal can reach the foundations or uncover a card anymore.'});
   }
   runAuto(){
     if(this.autoT) return;
@@ -871,7 +902,7 @@ function foundOK(tp, c){ const t = topOf(tp); return t ? (t.s === c.s && t.r ===
 
 /* ---------------- Klondike ---------------- */
 const klondike = new CardGame({
-  id:'klondike', title:'Klondike', color:'#FFC83D', cols:7, tall:3.6,
+  id:'klondike', sameDeal:true, title:'Klondike', color:'#FFC83D', cols:7, tall:3.6,
   variants:[{id:'d1', label:'Easy'}, {id:'d3', label:'Hard'}], defaultVariant:'d1',
   blurb:'The classic patience',
   deal(v){
@@ -946,12 +977,12 @@ const klondike = new CardGame({
     const secs = Math.max(30, ms/1000), bonus = Math.round(70000/secs), score = this.st.score + bonus;
     return {time:ms, score, moves:this.st.moves, lines:[['Time', fmt(ms)], ['Moves', this.st.moves], ['Speed bonus', '+' + num(bonus)], ['Score', num(score)]]};
   },
-  homeBest(s){ return s.bestScore != null ? `Best score ${num(s.bestScore)}` : null; }
+  homeBest(s){ return s.bestScore != null ? num(s.bestScore) : null; }
 });
 
 /* ---------------- Spider ---------------- */
 const spider = new CardGame({
-  id:'spider', title:'Spider', color:'#FF5D8F', cols:10, tall:4.2, stockGroups:true,
+  id:'spider', sameDeal:true, deadCheck:true, deadBudget:4000, canDeal(){ return this.st.piles[0].cards.length > 0; }, deadText:'All rows are dealt and no move helps anymore.', title:'Spider', color:'#FF5D8F', cols:10, tall:4.2, stockGroups:true,
   variants:[{id:'1', label:'Easy'}, {id:'2', label:'Medium'}, {id:'4', label:'Hard'}], defaultVariant:'1',
   blurb:'Build runs from King to Ace',
   deal(v){
@@ -1027,12 +1058,12 @@ const spider = new CardGame({
   isWon(){ return this.st.runs === 8; },
   hud(){ return [num(this.score()), 'score']; },
   result(ms){ const score = this.score(); return {time:ms, score, moves:this.st.moves, lines:[['Time', fmt(ms)], ['Moves', this.st.moves], ['Score', num(score)]]}; },
-  homeBest(s){ return s.bestScore != null ? `Best score ${num(s.bestScore)}` : null; }
+  homeBest(s){ return s.bestScore != null ? num(s.bestScore) : null; }
 });
 
 /* ---------------- FreeCell ---------------- */
 const freecell = new CardGame({
-  id:'freecell', title:'FreeCell', color:'#7FB2FF', cols:8, tall:3.8,
+  id:'freecell', sameDeal:true, title:'FreeCell', color:'#7FB2FF', cols:8, tall:3.8,
   variants:[{id:'classic', label:'Classic'}], defaultVariant:'classic',
   blurb:'Every deal is open',
   deal(){
@@ -1093,7 +1124,7 @@ const freecell = new CardGame({
   isWon(){ return this.st.piles.reduce((a,p)=>a + (p.k === 'found' ? p.cards.length : 0), 0) === 52; },
   hud(){ return [this.st ? 52 - this.st.piles.filter(p=>p.k === 'found').reduce((a, p)=>a + p.cards.length, 0) : 52, 'cards left']; },
   result(ms){ return {time:ms, moves:this.st.moves, lines:[['Time', fmt(ms)], ['Moves', this.st.moves]]}; },
-  homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
+  homeBest(s){ return s.bestTime != null ? fmt(s.bestTime) : null; }
 });
 
 /* ---------------- Sudoku ---------------- */
@@ -1154,7 +1185,7 @@ const sudoku = {
   mount(stage){
     this.stage = stage;
     const w = this.root = document.createElement('div'); w.className = 'sdk';
-    w.innerHTML = '<div class="sdk-grid" role="grid" aria-label="Sudoku board"></div><div class="sdk-side"><div class="sdk-pad" aria-label="Numbers"></div><button class="sdk-auto">Fill in all notes</button></div>';
+    w.innerHTML = '<div class="sdk-grid" role="grid" aria-label="' + say('Sudoku board') + '"></div><div class="sdk-side"><div class="sdk-pad" aria-label="' + say('Numbers') + '"></div><button class="sdk-auto" data-say="Fill in all notes">' + say('Fill in all notes') + '</button></div>';
     stage.appendChild(w);
     this.gridEl = w.children[0]; this.padEl = w.querySelector('.sdk-pad'); this.cells = [];
     for(let i=0;i<81;i++){
@@ -1163,8 +1194,8 @@ const sudoku = {
       b.className = b._base; b.dataset.i = i; this.gridEl.appendChild(b); this.cells.push(b);
     }
     this.gridEl.addEventListener('click', e=>{ const b = e.target.closest('.sdk-cell'); if(b && this.st){ this.st.sel = +b.dataset.i; this.draw(); } });
-    for(let d=1;d<=9;d++){ const b = document.createElement('button'); b.className = 'sdk-num'; b.dataset.d = d; b.innerHTML = `<b>${d}</b><small></small>`; b.setAttribute('aria-label', 'Number ' + d); this.padEl.appendChild(b); }
-    const er = document.createElement('button'); er.className = 'sdk-num'; er.dataset.d = 0; er.innerHTML = icon('erase') + '<small>Erase</small>'; this.padEl.appendChild(er);
+    for(let d=1;d<=9;d++){ const b = document.createElement('button'); b.className = 'sdk-num'; b.dataset.d = d; b.innerHTML = `<b>${d}</b><small></small>`; b.setAttribute('aria-label', say('Number {n}', {n:d})); this.padEl.appendChild(b); }
+    const er = document.createElement('button'); er.className = 'sdk-num'; er.dataset.d = 0; er.innerHTML = icon('erase') + `<small data-say="Erase">${say('Erase')}</small>`; this.padEl.appendChild(er);
     this.padEl.addEventListener('click', e=>{ const b = e.target.closest('.sdk-num'); if(!b) return; +b.dataset.d ? this.input(+b.dataset.d) : this.tool('erase'); });
     w.querySelector('.sdk-auto').onclick = ()=>this.tool('auto');
     this.resize();
@@ -1198,7 +1229,7 @@ const sudoku = {
       if(v) b.textContent = v;
       else if(st.notes[i]){ let h = '<span class="notes">'; for(let d=1;d<=9;d++) h += `<span>${st.notes[i] & (1<<d) ? d : ''}</span>`; b.innerHTML = h + '</span>'; }
       else b.textContent = '';
-      b.setAttribute('aria-label', `Row ${(i/9|0)+1} column ${i%9+1}, ${v || 'empty'}`);
+      b.setAttribute('aria-label', say('Row {r} column {c}, {v}', {r:(i/9|0)+1, c:i%9+1, v:v || say('empty')}));
     }
     const left = new Array(10).fill(9);
     for(let i=0;i<81;i++) if(st.val[i] && st.val[i] === st.sol[i]) left[st.val[i]]--;
@@ -1220,7 +1251,7 @@ const sudoku = {
     }
     if(st.val[i] === d) return;
     /* all nine of this digit are already placed correctly */
-    if(st.val.reduce((a, v, k)=>a + (v === d && v === st.sol[k] ? 1 : 0), 0) >= 9){ Shell.toast(`Every ${d} is already placed`); return; }
+    if(st.val.reduce((a, v, k)=>a + (v === d && v === st.sol[k] ? 1 : 0), 0) >= 9){ Shell.toast(say('Every {n} is already placed', {n:d})); return; }
     this.push(); st.val[i] = d; st.notes[i] = 0;
     if(d !== st.sol[i]){ st.mistakes++; if(navigator.vibrate) navigator.vibrate(25); }
     else this.clearPeerNotes(i, d);
@@ -1288,7 +1319,7 @@ const sudoku = {
   },
   hud(){ const st = this.st; return [st ? st.val.filter((v, i)=>v !== st.sol[i]).length : 0, 'squares left']; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)], ['Mistakes', this.st.mistakes], ['Hints', this.st.hints]]}; },
-  homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
+  homeBest(s){ return s.bestTime != null ? fmt(s.bestTime) : null; }
 };
 
 /* ---------------- Minesweeper ---------------- */
@@ -1355,7 +1386,7 @@ const mines = {
       else if(this.over && st.m[i]){ cls += ' o'; t = MINE_SVG; }
       b.className = cls; if(b._t !== t){ b._t = t; b.innerHTML = t; }
       if(!(this.fresh && this.fresh.has(i)) && b.style.animationDelay) b.style.animationDelay = '';
-      b.setAttribute('aria-label', st.o[i] ? (st.m[i] ? 'mine' : (st.num[i] ? st.num[i] + ' nearby' : 'clear')) : (st.f[i] ? 'flagged' : 'hidden'));
+      b.setAttribute('aria-label', st.o[i] ? (st.m[i] ? say('mine') : st.num[i] ? say('{n} nearby', {n:st.num[i]}) : say('clear')) : say(st.f[i] ? 'flagged' : 'hidden'));
     });
     this.fresh = null;
   },
@@ -1448,7 +1479,7 @@ const mines = {
   key(e){ if(e.key.toLowerCase() === 'f') this.tool('flag'); },
   hud(){ const st = this.st; return [st ? st.M - st.f.reduce((a, b)=>a + b, 0) : 0, 'mines left']; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)]]}; },
-  homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
+  homeBest(s){ return s.bestTime != null ? fmt(s.bestTime) : null; }
 };
 
 /* ---------------- 2048 ---------------- */
@@ -1463,7 +1494,7 @@ const g2048 = {
   mount(stage){
     this.stage = stage; this.els = new Map();
     const w = this.root = document.createElement('div'); w.className = 't48';
-    const b = this.boardEl = document.createElement('div'); b.className = 't48-board'; b.setAttribute('aria-label', '2048 board. Swipe or use arrow keys.');
+    const b = this.boardEl = document.createElement('div'); b.className = 't48-board'; b.setAttribute('aria-label', say('2048 board. Swipe or use arrow keys.'));
     w.appendChild(b); stage.appendChild(w);
     b.addEventListener('pointerdown', e=>{ this.sw = {x:e.clientX, y:e.clientY}; try{ b.setPointerCapture(e.pointerId); }catch(_){} });
     b.addEventListener('pointerup', e=>{
@@ -1574,7 +1605,7 @@ const g2048 = {
       Shell.changed();
       if(maxT >= T48[this.variant][1] && !this.st.reached){
         this.st.reached = true; const nb = Stats.win(this.statKey(), {}); saveCurrent(); confetti();
-        Shell.modal({center:true, title:`You made ${T48[this.variant][1]}!`, text:'Keep sliding to chase a bigger tile.', lines:[['Score', num(this.st.score)]], badges:nb,
+        Shell.modal({center:true, title:say('You made {n}!', {n:num(T48[this.variant][1])}), text:'Keep sliding to chase a bigger tile.', lines:[['Score', num(this.st.score)]], badges:nb,
           buttons:[{label:'New game', onClick:()=>askNew()}, {label:'Keep going', primary:true}]});
       } else if(!this.canMove()){
         this.over = true; Clock.pause();
@@ -1648,7 +1679,7 @@ const g2048 = {
     const el = document.createElement('div'); el.className = 't48-hint h-' + d;
     el.textContent = {left:'\u2190', right:'\u2192', up:'\u2191', down:'\u2193'}[d];
     this.boardEl.appendChild(el); setTimeout(()=>el.remove(), 1700);
-    Shell.toast(`Try swiping ${d}`);
+    Shell.toast(say('Try swiping {d}', {d:say(d)}));
   },
   key(e){
     const d = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', a:'left', d:'right', w:'up', s:'down'}[e.key];
@@ -1656,7 +1687,7 @@ const g2048 = {
   },
   hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){ return {time:ms, score:this.st.score}; },
-  homeBest(s){ return s.bestScore ? `Best score ${num(s.bestScore)}` : null; }
+  homeBest(s){ return s.bestScore ? num(s.bestScore) : null; }
 };
 
 /* ---------------- home + scores ---------------- */
@@ -1666,17 +1697,17 @@ function renderHome(){
   /* the game you were in the middle of comes first */
   const lead = GAMES.find(g=>g.id === prefs.last && saves[g.id]) || GAMES.find(g=>saves[g.id]);
   if(lead){
-    const x = saves[lead.id], v = x.variant === 'levels' ? `Level ${x.lvl || 1}` : lead.variants.length > 1 ? lead.variants.find(y=>y.id === x.variant).label : '', rm = ROOM[lead.id];
+    const x = saves[lead.id], v = x.variant === 'levels' ? say('Level {n}', {n:x.lvl || 1}) : lead.variants.length > 1 ? say(lead.variants.find(y=>y.id === x.variant).label) : '', rm = ROOM[lead.id];
     const b = document.createElement('button'); b.className = 'cont'; b.style.setProperty('--t1', rm.t1); b.style.setProperty('--t2', rm.t2);
-    b.innerHTML = `<span class="art">${ART[lead.id]()}</span><span class="txt"><small>Continue</small><b>${lead.title}</b><span>${[v, x.elapsed > 1000 ? fmt(x.elapsed) + ' played' : ''].filter(Boolean).join(', ')}</span></span><i class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13a1 1 0 0 0 1.500.86l10.500-6.500a1 1 0 0 0 0-1.720L9.500 4.640A1 1 0 0 0 8 5.500z" fill="currentColor"/></svg></i>`;
+    b.innerHTML = `<span class="art">${ART[lead.id]()}</span><span class="txt"><small>${say('Continue')}</small><b>${say(lead.title)}</b><span>${[v, x.elapsed > 1000 ? say('{t} played', {t:fmt(x.elapsed)}) : ''].filter(Boolean).join(', ')}</span></span><i class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13a1 1 0 0 0 1.500.86l10.500-6.500a1 1 0 0 0 0-1.720L9.500 4.640A1 1 0 0 0 8 5.500z" fill="currentColor"/></svg></i>`;
     b.onclick = ()=>go(lead.id); cont.appendChild(b);
   }
   for(const g of GAMES){
     const v = modeOf(g), s = STATS[g.id + ':' + v], ever = g.variants.some(x=>(STATS[g.id + ':' + x.id] || {}).played);
-    const best = saves[g.id] ? 'In progress' : v === 'levels' ? `Level ${Levels.top(g.id)}` : shortBest(g, s) || (ever ? 'No win yet' : 'New');
+    const best = saves[g.id] ? say('In progress') : v === 'levels' ? say('Level {n}', {n:Levels.top(g.id)}) : shortBest(g, s) || say(ever ? 'No win yet' : 'New');
     const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--t1', ROOM[g.id].t1); b.style.setProperty('--t2', ROOM[g.id].t2);
-    b.setAttribute('aria-label', `${g.title}. ${g.blurb}. ${best}`);
-    b.innerHTML = `<div class="art">${ART[g.id]()}</div><h2>${g.title}</h2><div class="best${saves[g.id] ? ' live' : ''}">${best}</div>`;
+    b.setAttribute('aria-label', `${say(g.title)}. ${say(g.blurb)}. ${best}`);
+    b.innerHTML = `<div class="art">${ART[g.id]()}</div><h2>${say(g.title)}</h2><div class="best${saves[g.id] ? ' live' : ''}">${best}</div>`;
     b.onclick = ()=>go(g.id);
     box.appendChild(b);
   }
@@ -1686,29 +1717,29 @@ function renderScores(){
   const played = [], fresh = []; let games = 0, wins = 0;
   for(const g of GAMES){ const vs = g.variants.filter(v=>(STATS[g.id + ':' + v.id] || {}).played); vs.forEach(v=>{ const s = STATS[g.id + ':' + v.id]; games += s.played; wins += s.won || 0; }); (vs.length ? played : fresh).push([g, vs]); }
   const ico = g=>`<i style="--t1:${ROOM[g.id].t1};--t2:${ROOM[g.id].t2}">${ART[g.id]()}</i>`;
-  if(games){ const p = document.createElement('p'); p.className = 'sc-sum'; p.innerHTML = `<b>${num(games)}</b> game${games > 1 ? 's' : ''} played, <b>${num(wins)}</b> won, <b>${Levels.sum('bottles') + Levels.sum('parking')}</b> stars`; body.appendChild(p); }
+  if(games){ const p = document.createElement('p'); p.className = 'sc-sum'; p.innerHTML = [sayN(games, 'games played', {n:num(games)}), say('<b>{n}</b> won', {n:num(wins)}), say('<b>{n}</b> stars', {n:Levels.sum('bottles') + Levels.sum('parking')})].join(', '); body.appendChild(p); }
   for(const [g, vs] of played){
     const sec = document.createElement('section'); sec.className = 'sc-game';
-    let h = `<button class="sc-head" aria-label="Play ${g.title}">${ico(g)}<h2>${g.title}</h2><span>Play</span></button><table><thead><tr><th>${g.levelInfo ? '' : 'Difficulty'}</th><th>Best</th><th>Won</th></tr></thead><tbody>`;
+    let h = `<button class="sc-head" aria-label="${say('Play {g}', {g:say(g.title)})}">${ico(g)}<h2>${say(g.title)}</h2><span>${say('Play')}</span></button><table><thead><tr><th>${g.levelInfo ? '' : say('Difficulty')}</th><th>${say('Best')}</th><th>${say('Won')}</th></tr></thead><tbody>`;
     for(const v of vs){
       const s = STATS[g.id + ':' + v.id], sub = []; let main;
-      if(v.id === 'levels'){ main = `Level ${s.level || 1}`; sub.push(`${Levels.sum(g.id)} of ${((s.level || 1) - 1)*3} stars`); }
+      if(v.id === 'levels'){ main = say('Level {n}', {n:s.level || 1}); sub.push(say('{a} of {b} stars', {a:Levels.sum(g.id), b:Math.max(Levels.COUNT, (s.level || 1) - 1)*3})); }
       else {
-        const all = [s.bestMoves != null && `${s.bestMoves} moves`, s.bestScore != null && num(s.bestScore), s.bestTime != null && fmt(s.bestTime)].filter(Boolean);
-        const lead = shortBest(g, s).replace('Best ', ''); main = lead || all[0] || '\u2013'; all.forEach(x=>{ if(x !== main) sub.push(x); });
-        if(s.bestTile) sub.push(`biggest tile ${s.bestTile}`);
+        const all = [s.bestMoves != null && say('{n} moves', {n:s.bestMoves}), s.bestScore != null && num(s.bestScore), s.bestTime != null && fmt(s.bestTime)].filter(Boolean);
+        const lead = bestOf(g, s); main = lead || all[0] || '\u2013'; all.forEach(x=>{ if(x !== main) sub.push(x); });
+        if(s.bestTile) sub.push(say('biggest tile {n}', {n:num(s.bestTile)}));
       }
-      if(s.bestStreak > 1) sub.push(`streak ${s.bestStreak}`);
-      h += `<tr><td>${v.label}</td><td><b>${main}</b>${sub.length ? `<small>${sub.join(', ')}</small>` : ''}</td><td>${g.id === 'blocks' ? `${s.played} played` : `${s.won} of ${s.played}`}</td></tr>`;
+      if(s.bestStreak > 1) sub.push(say('streak {n}', {n:s.bestStreak}));
+      h += `<tr><td>${say(v.label)}</td><td><b>${main}</b>${sub.length ? `<small>${sub.join(', ')}</small>` : ''}</td><td>${g.id === 'blocks' ? say('{n} played', {n:s.played}) : say('{a} of {b}', {a:s.won, b:s.played})}</td></tr>`;
     }
     sec.innerHTML = h + '</tbody></table>'; sec.querySelector('.sc-head').onclick = ()=>go(g.id); body.appendChild(sec);
   }
   if(fresh.length){
-    const sec = document.createElement('section'); sec.className = 'sc-new'; sec.innerHTML = `<h2>Not played yet</h2><div>${fresh.map(([g])=>`<button data-g="${g.id}">${ico(g)}<span>${g.title}</span></button>`).join('')}</div>`;
+    const sec = document.createElement('section'); sec.className = 'sc-new'; sec.innerHTML = `<h2>${say('Not played yet')}</h2><div>${fresh.map(([g])=>`<button data-g="${g.id}">${ico(g)}<span>${say(g.title)}</span></button>`).join('')}</div>`;
     sec.onclick = e=>{ const b = e.target.closest('[data-g]'); if(b) go(b.dataset.g); }; body.appendChild(sec);
   }
   if(games){
-    const reset = document.createElement('button'); reset.className = 'danger'; reset.textContent = 'Reset all high scores';
+    const reset = document.createElement('button'); reset.className = 'danger'; reset.textContent = say('Reset all high scores');
     reset.onclick = ()=>Shell.modal({title:'Reset scores?', text:'This clears every best time, score and streak, and your level progress and stars in Color Sort and Parking Jam. It can\u2019t be undone.', buttons:[{label:'Keep them'}, {label:'Reset', danger:true, onClick:()=>{ STATS = {}; Stats.save(); renderScores(); }}]});
     body.appendChild(reset);
   }
@@ -1724,7 +1755,7 @@ const bubble = {
   mount(stage){
     this.stage = stage; this.anims = []; this.proj = null; this.aim = null; this.aiming = false;
     const w = this.root = document.createElement('div'); w.className = 'bub';
-    const c = this.cv = document.createElement('canvas'); c.className = 'bub-cv'; c.setAttribute('aria-label', 'Bubble board. Drag to aim, release to shoot.');
+    const c = this.cv = document.createElement('canvas'); c.className = 'bub-cv'; c.setAttribute('aria-label', say('Bubble board. Drag to aim, release to shoot.'));
     w.appendChild(c); stage.appendChild(w); this.ctx = c.getContext('2d');
     c.addEventListener('pointerdown', e=>this.pdown(e));
     c.addEventListener('pointermove', e=>this.pmove(e));
@@ -2001,7 +2032,7 @@ const bubble = {
   key(e){ if(e.key === ' ' || e.key.toLowerCase() === 'x'){ e.preventDefault(); this.swap(); } },
   hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){ return {time:ms, score:this.st.score, lines:[['Score', num(this.st.score)], ['Clear bonus', '+500'], ['Shots', this.st.shots], ['Time', fmt(ms)]]}; },
-  homeBest(s){ return s.bestScore ? `Best score ${num(s.bestScore)}` : null; }
+  homeBest(s){ return s.bestScore ? num(s.bestScore) : null; }
 };
 
 /* ---------------- Color Sort ---------------- */
@@ -2014,11 +2045,15 @@ const bottles = {
   variants:[{id:'levels', label:'Levels'}], defaultVariant:'levels',
   /* n: colors, cap: how much a bottle holds, hide: only the top layer shows until it is uncovered */
   CFG:{easy:{n:5, cap:4}, medium:{n:8, cap:4}, hard:{n:11, cap:4}, expert:{n:12, cap:4}, deep:{n:10, cap:5}, mystery:{n:9, cap:4, hide:true},
-    /* levels: colors grow from 3 to 12; every 5th level from 10 on is a mystery level, every 7th from 21 on has deeper bottles */
+    /* levels: colors grow from 3 to 12 over the first 50. Every 5th level from 10 on hides its lower layers, every 7th from 21 on
+       has deeper bottles. The last ten mix both. */
     get levels(){ return this.at(Levels.sel('bottles')); },
-    at(L){ const cap = L > 20 && L % 7 === 0 ? 5 : 4; return {n:Math.min(cap === 5 ? 10 : 12, 3 + Math.floor(Math.sqrt(2*(L - 1)))), cap, hide:L >= 10 && L % 5 === 0}; }},
+    at(L){
+      const end = L > 50, cap = L > 20 && L % 7 === 0 || end && L % 3 === 0 ? 5 : 4, hide = L >= 10 && L % 5 === 0 || end && L % 2 === 0;
+      return {n:Math.min(cap === 5 ? (end ? 11 : 10) : 12, 3 + Math.floor(9*Math.pow(Math.min(1, (L - 1)/49), .62) + .02)), cap, hide};
+    }},
   CAP:4, started:false, over:false, variant:'easy', undoStack:[],
-  levelInfo(L){ const c = this.CFG.at(L); return {desc:`${c.n} colors` + (c.cap === 5 ? ', deeper bottles' : '') + (c.hide ? ', hidden layers' : '')}; },
+  levelInfo(L){ const c = this.CFG.at(L); return {desc:[say('{n} colors', {n:c.n}), c.cap === 5 && say('deeper bottles'), c.hide && say('hidden layers')].filter(Boolean).join(', ')}; },
   statKey(){ return 'bottles:' + this.variant; },
   mount(stage){
     this.stage = stage;
@@ -2089,7 +2124,7 @@ const bottles = {
       const b = document.createElement('button');
       b.className = 'bottle' + (i === st.sel ? ' sel' : '') + (this.full(x) ? ' done' : '') + (fresh && fresh.done && fresh.j === i ? ' corked' : ''); b.dataset.i = i;
       const hid = st.hide ? st.hide[i] || 0 : 0;
-      b.setAttribute('aria-label', `Bottle ${i+1}: ${x.length ? x.map((c, k)=>k < hid ? 'hidden' : SYM_NAME[c]).reverse().join(', ') + ' from the top' : 'empty'}`);
+      b.setAttribute('aria-label', say('Bottle {n}: {v}', {n:i + 1, v:x.length ? say('{v} from the top', {v:x.map((c, k)=>say(k < hid ? 'hidden' : SYM_NAME[c])).reverse().join(', ')}) : say('empty')}));
       let segs = '';
       x.forEach((c, k)=>{
         if(k < hid){ segs += '<i class="seg hid">?</i>'; return; }
@@ -2147,12 +2182,30 @@ const bottles = {
     }, 250);
     setTimeout(done, 740);
   },
-  anyMove(){ const b = this.st.b; for(let i=0;i<b.length;i++) for(let j=0;j<b.length;j++) if(this.amt(b, i, j) && !(this.full(b[i]))) return true; return false; },
+  /* Trapped: only a handful of positions can still be reached and none of them is solved, so every pour just goes back and forth */
+  trapped(){
+    const key = b=>b.map(x=>x.join(',')).sort().join('|'), seen = new Set([key(this.st.b)]), q = [this.st.b];
+    for(let h=0;h<q.length;h++){
+      const b = q[h]; if(this.solved(b)) return false;
+      for(let i=0;i<b.length;i++) for(let j=0;j<b.length;j++){
+        const m = this.full(b[i]) ? 0 : this.amt(b, i, j); if(!m || !b[j].length && b[i].every(y=>y === b[i][0])) continue;
+        const nb = b.map(x=>x.slice()); for(let k=0;k<m;k++) nb[j].push(nb[i].pop());
+        const id = key(nb); if(seen.has(id)) continue;
+        if(seen.size >= 40) return false;
+        seen.add(id); q.push(nb);
+      }
+    }
+    return true;
+  },
+  checkDead(){
+    if(this.over || this.busy || current !== this || !this.st || this.st.sel >= 0 || $('#modal') || !this.trapped()) return;
+    stuck(this, {text:this.st.extra ? 'No pour helps anymore.' : 'No pour helps anymore. One more empty bottle might.', help:this.st.extra ? null : {label:'Add bottle', onClick:()=>this.addBottle()}});
+  },
   commit(){
     if(!this.started){ this.started = true; Shell.started(this); }
     Shell.changed();
     if(this.solved(this.st.b)){ this.over = true; Shell.won(this); return; }
-    if(!this.anyMove()) Shell.toast(this.st.extra ? 'No pours left. Try undo.' : 'No pours left. Undo or add a bottle.');
+    clearTimeout(this.dlT); this.dlT = setTimeout(()=>this.checkDead(), 500);
   },
   undo(){
     if(this.over || this.busy || !this.undoStack.length) return;
@@ -2192,13 +2245,14 @@ const bottles = {
     if(m && m !== true){
       [m[0], m[1]].forEach((i, k)=>{ const b = this.root.querySelector(`.bottle[data-i="${i}"]`); if(!b) return; b.classList.remove('hint', 'hint2'); void b.offsetWidth; b.classList.add(k ? 'hint2' : 'hint'); setTimeout(()=>b.classList.remove('hint', 'hint2'), 2400); });
       Shell.toast('Pour from the bouncing bottle into the outlined one');
-    } else if(m === null) Shell.toast(st.extra ? 'This can\u2019t be solved from here. Undo a few pours.' : 'Stuck. Add a bottle or undo a few pours.');
+    } else if(m === null && this.trapped()) this.checkDead();
+    else if(m === null) Shell.toast(st.extra ? 'This can\u2019t be solved from here. Undo a few pours.' : 'Stuck. Add a bottle or undo a few pours.');
     else Shell.toast('No clear pour found. Try undo.');
   },
   key(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); this.undo(); } },
-  hud(){ const b = this.st ? this.st.b : [], n = b.reduce((a, x)=>a + x.length, 0)/this.CAP; return [`${b.filter(x=>this.full(x)).length} of ${n}`, 'sorted']; },
+  hud(){ const b = this.st ? this.st.b : [], n = b.reduce((a, x)=>a + x.length, 0)/this.CAP; return [say('{a} of {b}', {a:b.filter(x=>this.full(x)).length, b:n}), 'sorted']; },
   result(ms){ return {time:ms, moves:this.st.moves, lines:[['Time', fmt(ms)], ['Moves', this.st.moves]].concat(this.st.extra ? [['Extra bottle', 'Used']] : [])}; },
-  homeBest(s){ return s.bestMoves != null ? `Fewest moves ${s.bestMoves}` : null; }
+  homeBest(s){ return s.bestMoves != null ? say('{n} moves', {n:s.bestMoves}) : null; }
 };
 
 /* ---------------- Parking Jam ---------------- */
@@ -2208,13 +2262,15 @@ const PARK = {easy:{C:6, R:8, N:12, P:4, open:2, truck:.15, aim:1, pickN:1, undo
   expert:{C:9, R:12, N:33, P:8, open:3, truck:.32, aim:.12, pickN:40, undos:2},
   mystery:{C:8, R:11, N:27, P:7, open:3, truck:.3, aim:.2, pickN:24, undos:3, hide:.65},
   master:{C:9, R:13, N:36, P:9, open:3, truck:.35, aim:.08, pickN:50, undos:1, hide:.5}};
-/* levels: the lot, the number of cars and colors, and the planning depth all grow; undos shrink; mystery cars from level 15 */
+/* levels: the lot, the cars and the colors grow up to level 60. rate = how often a player who just plays along would win:
+   from nearly always down to one game in twenty. Every 10th level is a hard one, the level after it a breather. */
 function parkLevel(L){
-  const t = Math.min(1, (L - 1)/39), C = 6 + Math.min(3, Math.floor((L - 1)/6)), R = {6:8, 7:9, 8:11, 9:12}[C] + (L >= 35 ? 1 : 0);
-  const N = Math.max(9, Math.round(C*R*(.22 + .09*t)/3)*3);
-  return {C, R, N, P:Math.min(9, N/3, 4 + Math.floor((L - 1)/5)), open:L < 4 ? 2 : 3, truck:.15 + .2*t, aim:Math.max(.1, 1 - (L - 1)*.035), pickN:Math.round(1 + 49*t),
-    undos:L <= 5 ? Infinity : L <= 12 ? 5 : L <= 24 ? 3 : L <= 34 ? 2 : 1, hide:L >= 15 && L % 5 === 0 ? .6 : 0, tries:10};
+  const t = Math.min(1, (L - 1)/59), C = L <= 8 ? 6 : L <= 20 ? 7 : L <= 38 ? 8 : 9, R = {6:8, 7:9, 8:11, 9:12}[C] + (L >= 52 ? 1 : 0);
+  const N = 9 + 3*[4, 9, 13, 21, 29, 35, 39, 45, 52].filter(x=>L >= x).length, swing = L % 10 === 0 ? -.12 : L > 10 && L % 10 === 1 ? .12 : 0;
+  return {C, R, N, P:Math.min(9, N/3, 3 + Math.floor((L + 4)/7)), open:L < 6 ? 2 : 3, truck:.12 + .23*t, aim:0, pickN:Math.round(1 + 45*t*t),
+    rate:Math.max(.06, Math.min(1, .98 - .93*Math.pow(t, .75) + swing)), undos:L <= 10 ? Infinity : L <= 25 ? 5 : L <= 45 ? 3 : 2, hide:L >= 15 && L % 5 === 0 ? .3 + .3*t : 0};
 }
+const carName = c=>say(c.len > 2 ? 'truck, {s}, facing {d}' : 'car, {s}, facing {d}', {s:say(c.hid ? 'hidden' : SYM_NAME[c.c]), d:say({U:'up', D:'down', L:'left', R:'right'}[c.dir])});
 Object.defineProperty(PARK, 'levels', {enumerable:true, get(){ return parkLevel(Levels.sel('parking')); }});
 const ROT = {U:0, R:90, D:180, L:270};
 /* top-down car / truck drawing; front of the vehicle points up */
@@ -2249,12 +2305,12 @@ const parking = {
   id:'parking', title:'Parking Jam', color:'#FFA08A', blurb:'Drive cars out, match three colors',
   variants:[{id:'levels', label:'Levels'}], defaultVariant:'levels',
   SLOTS:7, started:false, over:false, variant:'easy', undoStack:[],
-  levelInfo(L){ const c = parkLevel(L); return {desc:`${c.N} cars on a ${c.C} \u00D7 ${c.R} lot` + (c.hide ? ', mystery cars' : '')}; },
+  levelInfo(L){ const c = parkLevel(L); return {desc:[say('{n} cars', {n:c.N}), c.hide && say('some a mystery'), c.undos !== Infinity && (c.undos > 1 ? say('{n} undos', {n:c.undos}) : say('one undo'))].filter(Boolean).join(', ')}; },
   statKey(){ return 'parking:' + this.variant; },
   mount(stage){
     this.stage = stage; this.carEls = new Map();
     const w = this.root = document.createElement('div'); w.className = 'pk';
-    w.innerHTML = '<div class="pk-slots" aria-label="Pickup row"></div><div class="pk-lot" role="group" aria-label="Parking lot"></div>';
+    w.innerHTML = '<div class="pk-slots" aria-label="' + say('Pickup row') + '"></div><div class="pk-lot" role="group" aria-label="' + say('Parking lot') + '"></div>';
     stage.appendChild(w); this.slotsEl = w.children[0]; this.lotEl = w.children[1];
     this.lotEl.addEventListener('click', e=>{ const c = e.target.closest('.car'); if(c) this.tapCar(+c.dataset.id); });
   },
@@ -2328,7 +2384,8 @@ const parking = {
   },
   gen(v){
     const cfg = PARK[v], t0 = performance.now();
-    let best = null, bestRate = 2, it = 0;
+    if(cfg.rate != null) return this.genLevel(cfg, v);
+    let best = null, bestRate = 2;
     // Score = how often a sensible player wins, plus how many cars can leave right away. Lower is harder.
     do {
       const cars = this.layout(v);
@@ -2341,8 +2398,21 @@ const parking = {
         if(rate < bestRate){ bestRate = rate; best = cars.map(c=>({...c})); }
         if(bestRate <= cfg.aim) break;
       }
-    } while(bestRate > cfg.aim && (cfg.tries ? ++it < cfg.tries : performance.now() - t0 < 500));   /* levels use a fixed count, so a level is the same puzzle everywhere */
+    } while(bestRate > cfg.aim && performance.now() - t0 < 500);
     return best.map(c=>({...c, gone:false}));
+  },
+  /* a level: of a fixed number of candidates (so it is the same puzzle on every device) take the one closest to the wanted difficulty */
+  genLevel(cfg, v){
+    let best = null, off = 9;
+    for(let k=0;k<12 && off > .04;k++){
+      const cars = this.layout(v);
+      for(let p=0;p<4 && off > .04;p++){
+        this.paint(cars, v);
+        let wins = 0; for(let r=0;r<40;r++) if(this.rollout(cars, cfg.C, cfg.R)) wins++;
+        const d = wins ? Math.abs(wins/40 - cfg.rate) : 2; if(d < off){ off = d; best = cars.map(c=>({...c, gone:false})); }
+      }
+    }
+    return best;
   },
   newGame(v){
     this.variant = v; this.lvl = Levels.sel('parking'); const {C, R} = PARK[v];
@@ -2383,7 +2453,7 @@ const parking = {
     const el = document.createElement('button'); el.className = 'car'; el.dataset.id = car.id;
     el.style.width = w + 'px'; el.style.height = h + 'px';
     el.style.transform = `translate(${cx - w/2}px,${cy - h/2}px) rotate(${ROT[car.dir]}deg)`;
-    el.setAttribute('aria-label', `${car.hid ? 'Hidden' : SYM_NAME[car.c]} ${car.len > 2 ? 'truck' : 'car'} facing ${({U:'up', D:'down', L:'left', R:'right'})[car.dir]}`);
+    el.setAttribute('aria-label', carName(car));
     el.innerHTML = `<span class="car-b">${carSVG(car.c, car.len, ROT[car.dir], null, car.hid)}</span>`;
     this.carEls.set(car.id, el); return el;
   },
@@ -2392,7 +2462,7 @@ const parking = {
     for(let i=0;i<this.SLOTS;i++){
       const s = document.createElement('div'); s.className = 'pk-slot';
       const e = this.st.slots[i];
-      if(e && !e.pend){ const m = document.createElement('i'); m.className = 'mini' + (e.fresh ? ' in' : '') + (e.clr ? ' clr' : ''); m.innerHTML = carSVG(e.c, 2, 0, 24); s.appendChild(m); s.setAttribute('aria-label', SYM_NAME[e.c] + ' car'); delete e.fresh; }
+      if(e && !e.pend){ const m = document.createElement('i'); m.className = 'mini' + (e.fresh ? ' in' : '') + (e.clr ? ' clr' : ''); m.innerHTML = carSVG(e.c, 2, 0, 24); s.appendChild(m); s.setAttribute('aria-label', say(SYM_NAME[e.c])); delete e.fresh; }
       box.appendChild(s);
     }
   },
@@ -2448,7 +2518,7 @@ const parking = {
       delete c.hid;
       const el = this.carEls.get(c.id); if(!el) continue;
       el.firstChild.innerHTML = carSVG(c.c, c.len, ROT[c.dir]);
-      el.setAttribute('aria-label', `${SYM_NAME[c.c]} ${c.len > 2 ? 'truck' : 'car'} facing ${({U:'up', D:'down', L:'left', R:'right'})[c.dir]}`);
+      el.setAttribute('aria-label', carName({...c, hid:false}));
       el.classList.remove('rv'); void el.offsetWidth; el.classList.add('rv');
     }
   },
@@ -2468,7 +2538,7 @@ const parking = {
     this.build(); Shell.changed();
   },
   tools(){ const u = this.st && this.st.undos > 0 ? this.st.undos : (this.st && this.st.undos === 0 ? 0 : null);
-    return [{id:'undo', label:u == null ? 'Undo' : `Undo (${u})`, icon:'undo', disabled:!this.undoStack.length || this.over || u === 0}, {id:'hint', label:'Hint', icon:'hint', disabled:this.over}]; },
+    return [{id:'undo', label:u == null ? 'Undo' : say('Undo ({n})', {n:u}), icon:'undo', disabled:!this.undoStack.length || this.over || u === 0}, {id:'hint', label:'Hint', icon:'hint', disabled:this.over}]; },
   tool(id){ if(id === 'undo') this.undo(); else if(id === 'hint') this.hint(); },
   solveNext(){
     const st = this.st, C = st.C, R = st.R, cars = st.cars.filter(c=>!c.gone), occ = this.occ();
@@ -2507,7 +2577,7 @@ const parking = {
   key(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); this.undo(); } },
   hud(){ return [this.st ? this.st.cars.filter(c=>!c.gone).length : 0, 'cars left']; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)], ['Cars cleared', this.st.cars.length]]}; },
-  homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
+  homeBest(s){ return s.bestTime != null ? fmt(s.bestTime) : null; }
 };
 
 /* ---------------- Mahjong ---------------- */
@@ -2583,10 +2653,10 @@ function mjFace(k){
 const mjTile = k=>`<span class="face">${mjFace(k)}</span>`;
 /* faces 0-33 are the regular tiles (four of each); 34-37 are flowers and 38-41 seasons, which match within their group */
 const MJ_GRP = f=>f < 34 ? f : f < 38 ? 34 : 35;
-const mjName = k=>k < 9 ? `${k + 1} of dots` : k < 18 ? `${k - 8} of bamboo` : k < 27 ? `${k - 17} of characters` : k < 31 ? ['East','South','West','North'][k - 27] + ' wind'
-  : k < 34 ? ['Red','Green','White'][k - 31] + ' dragon' : k < 38 ? ['Plum','Orchid','Chrysanthemum','Bamboo'][k - 34] + ' flower' : ['Spring','Summer','Autumn','Winter'][k - 38] + ' season';
+const mjName = k=>k < 9 ? say('{n} of dots', {n:k + 1}) : k < 18 ? say('{n} of bamboo', {n:k - 8}) : k < 27 ? say('{n} of characters', {n:k - 17}) : say(k < 31 ? ['East','South','West','North'][k - 27] + ' wind'
+  : k < 34 ? ['Red','Green','White'][k - 31] + ' dragon' : k < 38 ? ['Plum','Orchid','Chrysanthemum','Bamboo'][k - 34] + ' flower' : ['Spring','Summer','Autumn','Winter'][k - 38] + ' season');
 const mahjong = {
-  id:'mahjong', title:'Mahjong', color:'#8FD9A8', blurb:'Match free tiles in pairs',
+  id:'mahjong', sameDeal:true, title:'Mahjong', color:'#8FD9A8', blurb:'Match free tiles in pairs',
   variants:[{id:'easy', label:'Easy'}, {id:'medium', label:'Medium'}, {id:'hard', label:'Hard'}, {id:'turtle', label:'Expert'}], defaultVariant:'easy',
   started:false, over:false, variant:'easy', undoStack:[],
   statKey(){ return 'mahjong:' + this.variant; },
@@ -2694,7 +2764,7 @@ const mahjong = {
       const free = this.isFree(i, has);
       el.className = 'mj' + (free ? '' : ' blk') + (i === this.sel ? ' sel' : '') + (free && sg >= 0 && i !== this.sel && MJ_GRP(f) === sg ? ' mate' : '');
       el.tabIndex = free ? 0 : -1; el.removeAttribute('aria-hidden');
-      el.setAttribute('aria-label', mjName(f) + (free ? '' : ', blocked'));
+      el.setAttribute('aria-label', free ? mjName(f) : say('{t}, blocked', {t:mjName(f)}));
     });
   },
   /* every group of free tiles that holds at least one playable pair */
@@ -2721,9 +2791,7 @@ const mahjong = {
   },
   checkStuck(){
     if(this.over || current !== this || !this.st || $('#modal') || this.freePairs().length) return;
-    const undo = this.undoStack.length > 0, btn = undo ? [{label:'Undo', onClick:()=>this.undo()}] : [];
-    btn.push({label:'Shuffle', primary:true, onClick:()=>this.shuffle()});
-    Shell.modal({title:'No matches left', text:undo ? 'Shuffle the remaining tiles or undo your last pair.' : 'Shuffle the remaining tiles to carry on.', buttons:btn});
+    stuck(this, {title:'No matches left', text:'Shuffle the remaining tiles to carry on.', help:{label:'Shuffle', onClick:()=>this.shuffle()}});
   },
   hint(){
     if(this.over) return;
@@ -2741,9 +2809,7 @@ const mahjong = {
     const out = this.assign(idx, pairs);
     if(!out){
       /* e.g. the last two tiles sit on top of each other: no arrangement can ever free them */
-      const btn = this.undoStack.length ? [{label:'Undo', onClick:()=>this.undo()}] : [];
-      btn.push({label:'New game', primary:true, onClick:()=>startNew(this.variant)});
-      Shell.modal({title:'Stuck for good', text:'These last tiles block each other however they are shuffled.', buttons:btn});
+      stuck(this, {title:'Stuck for good', text:'These last tiles block each other however they are shuffled.'});
       return;
     }
     this.undoStack.push(JSON.stringify(k));
@@ -2765,7 +2831,7 @@ const mahjong = {
   key(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); this.undo(); } else if(e.key.toLowerCase() === 'h') this.hint(); },
   hud(){ return [(this.st ? this.st.k : []).filter(v=>v >= 0).length, 'tiles left']; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)], ['Shuffles', this.st.shuffles], ['Hints', this.st.hints || 0]]}; },
-  homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
+  homeBest(s){ return s.bestTime != null ? fmt(s.bestTime) : null; }
 };
 
 
@@ -2778,7 +2844,7 @@ const TP_COV = [], TP_X = [], TP_ROW = [];
   for(let k=0;k<10;k++){ TP_COV.push([]); TP_X.push(k); TP_ROW.push(3); }
 })();
 const tripeaks = {
-  id:'tripeaks', title:'TriPeaks', color:'#F2C894', blurb:'Clear cards one rank up or down',
+  id:'tripeaks', sameDeal:true, title:'TriPeaks', color:'#F2C894', blurb:'Clear cards one rank up or down',
   variants:[{id:'wrap', label:'Easy'}, {id:'nowrap', label:'Hard'}], defaultVariant:'wrap',
   started:false, over:false, variant:'wrap', undoStack:[],
   statKey(){ return 'tripeaks:' + this.variant; },
@@ -2862,7 +2928,7 @@ const tripeaks = {
       const el = this.els.get(c.id); setTimeout(()=>burstEl(el, {n:12, r:50}), 220);
       Shell.toast(st.t.slice(0, 3).every(x=>x.gone) ? 'All three peaks cleared!' : 'Peak cleared! +250');
     }
-    if(st.streak >= 5 && st.streak % 5 === 0) Shell.toast(`${st.streak} card streak!`);
+    if(st.streak >= 5 && st.streak % 5 === 0) Shell.toast(say('{n} card streak!', {n:st.streak}));
     this.after();
   },
   draw(){
@@ -2918,7 +2984,7 @@ const tripeaks = {
   key(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); this.undo(); } else if(e.key === ' '){ e.preventDefault(); this.draw(); } },
   hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){ const st = this.st; return {time:ms, score:st.score, lines:[['Score', num(st.score)], ['Longest streak', st.best], ['Stock bonus', '+' + num(st.stock.length*50)], ['Time', fmt(ms)]]}; },
-  homeBest(s){ return s.bestScore ? `Best score ${num(s.bestScore)}` : null; }
+  homeBest(s){ return s.bestScore ? num(s.bestScore) : null; }
 };
 
 /* ---------------- Block Puzzle ---------------- */
@@ -2949,7 +3015,7 @@ const blocks = {
   mount(stage){
     this.stage = stage;
     const w = this.root = document.createElement('div'); w.className = 'bk';
-    w.innerHTML = '<div class="bk-board" role="grid" aria-label="Block board"></div><div class="bk-tray" aria-label="Pieces"></div>';
+    w.innerHTML = '<div class="bk-board" role="grid" aria-label="' + say('Block board') + '"></div><div class="bk-tray" aria-label="' + say('Pieces') + '"></div>';
     stage.appendChild(w); this.boardEl = w.children[0]; this.trayEl = w.children[1];
     this.trayEl.addEventListener('pointerdown', e=>this.grab(e));
     this._mv = e=>this.dragMove(e); this._up = e=>this.drop(e);
@@ -3007,7 +3073,7 @@ const blocks = {
     const t = this.trayEl; t.innerHTML = ''; const ts = parseFloat(this.root.style.getPropertyValue('--tcs'));
     this.st.pieces.forEach((p, k)=>{
       const s = document.createElement('div'); s.className = 'bk-slot'; s.dataset.k = k;
-      if(p){ const dim = Math.max(...p.s.map(q=>Math.max(q[0], q[1]))) + 1; const el = this.pieceEl(p, Math.min(this.cs*.62, ts*5/Math.max(dim, 2.6))); if(!this.canPlaceAny(p.s)) s.classList.add('nofit'); s.appendChild(el); s.setAttribute('aria-label', `Piece of ${p.s.length} blocks`); }
+      if(p){ const dim = Math.max(...p.s.map(q=>Math.max(q[0], q[1]))) + 1; const el = this.pieceEl(p, Math.min(this.cs*.62, ts*5/Math.max(dim, 2.6))); if(!this.canPlaceAny(p.s)) s.classList.add('nofit'); s.appendChild(el); s.setAttribute('aria-label', say('Piece of {n} blocks', {n:p.s.length})); }
       t.appendChild(s);
     });
   },
@@ -3084,7 +3150,7 @@ const blocks = {
       const empty = st.g.every(v=>v < 0); if(empty) gained += 300;
       if(navigator.vibrate) navigator.vibrate(L.n > 1 ? [15, 30, 15] : 15);
       if(empty) Shell.toast('Board cleared! +300');
-      else if(L.n > 1 || st.combo > 1) Shell.toast(L.n > 1 ? `${L.n} lines at once!` : `Combo ×${st.combo}`);
+      else if(L.n > 1 || st.combo > 1) Shell.toast(L.n > 1 ? say('{n} lines at once!', {n:L.n}) : say('Combo \u00D7{n}', {n:st.combo}));
       setTimeout(()=>{ if(current !== this || this.st !== st) return; this.paintBoard(); if(empty) burstEl(this.boardEl, {n:18, r:110}); }, 300);
     } else { st.combo = 0; this.paintBoard(new Set(idx)); }
     st.score += gained;
@@ -3133,7 +3199,7 @@ const blocks = {
   tool(id){ if(id === 'hint') this.hint(); },
   hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){ return {time:ms, score:this.st.score}; },
-  homeBest(s){ return s.bestScore ? `Best score ${num(s.bestScore)}` : null; }
+  homeBest(s){ return s.bestScore ? num(s.bestScore) : null; }
 };
 
 const GAMES = [klondike, spider, freecell, tripeaks, mahjong, sudoku, mines, g2048, blocks, bubble, bottles, parking];
@@ -3173,7 +3239,7 @@ document.addEventListener('visibilitychange', ()=>{
   else if(current && current.started && !current.over && !$('#modal') && !$('#lvsheet')) Clock.run();
 });
 window.addEventListener('pagehide', saveCurrent);
-artDefs();
+artDefs(); applyLang();
 route();
 Cloud.init();
 

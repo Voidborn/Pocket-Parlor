@@ -25,6 +25,7 @@ With every release, raise `VERSION` in `sw.js`. Phones then offer the new versio
 | `index.html` | All games and scores |
 | `style.css` | The look: rooms, boards, buttons, light and dark |
 | `art.js` | Drawn artwork: room colours, court cards, start-screen pictures, scenery |
+| `lang.js` | German texts, keyed by the English ones in the code |
 | `img/grain.png` | The felt texture |
 | `sw.js` | Keeps the app on the device |
 

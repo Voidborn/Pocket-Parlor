@@ -123,7 +123,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .gname .gtitle{font-size:clamp(1.05rem,5.200vw,1.6rem);line-height:1.1;padding:0 0 2px}
 #gmode{font-size:1.02rem;font-weight:600;line-height:1.2}
 #gmode:empty{display:none}
-@media (max-width:360px){.topbar{gap:8px;padding:10px 8px 8px}.topbar .icon-btn{width:44px;height:44px;border-radius:14px}.hud b{font-size:1.1rem}.hud small{font-size:.78rem}.modal{padding:26px 16px 20px}.set-row{font-size:.92rem}.set-row .seg button{padding:9px 10px}}
+@media (max-width:360px){.lv-node small{font-size:.68rem!important}.sdk-num small{font-size:.68rem!important}.tile{padding:8px 7px 11px}.tile h2{font-size:.79rem}.tile .best{font-size:.76rem}.set-row{flex-wrap:wrap;margin-top:6px}.topbar{gap:8px;padding:10px 8px 8px}.topbar .icon-btn{width:44px;height:44px;border-radius:14px}.hud b{font-size:1.1rem}.hud small{font-size:.78rem}.modal{padding:26px 16px 20px}.set-row{font-size:.92rem}.set-row .seg button{padding:9px 10px}}
 .stage{flex:1;position:relative;min-height:0;overflow:hidden;isolation:isolate}
 .toolbar{display:flex;gap:8px;padding:10px 10px 12px;justify-content:center}
 .tool{flex:1;max-width:170px;min-height:68px;border-radius:19px;padding:8px 2px;font-weight:600;font-size:.92rem;line-height:1.1;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -297,6 +297,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .modal .cup{position:absolute;left:50%;top:-52px;width:142px;translate:-50% 0;overflow:visible;filter:drop-shadow(0 5px 6px rgba(20,6,50,.4));animation:cup .5s .1s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes cup{from{transform:translateY(24px) scale(.5);opacity:0}}
 @keyframes rise{from{transform:translateY(30px) scale(.94);opacity:0}}
+.modal:not(.cupped) h2{padding:0 32px;text-wrap:balance}
 /* sheets: from the bottom edge, in reach of the thumb */
 .modal-wrap.sheet{place-items:end center;padding:40px 0 0}
 .sheet .modal{width:min(100%,540px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:30px 30px 0 0;padding:26px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:sheet .26s cubic-bezier(.2,.85,.3,1);transition:transform .18s ease-out}
@@ -342,6 +343,9 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .badge:nth-child(2n){background:linear-gradient(#7FE8CF,#3CCBAE)}
 .modal .btns{display:flex;gap:11px;margin-top:22px}
 .modal .btns button{flex:1;border-radius:17px;padding:13px 8px;font-weight:600;background:var(--surface-2)}
+.modal .btns.many{flex-wrap:wrap}
+.modal .btns.many button{flex:1 1 42%}
+.modal .btns.many .primary{flex-basis:100%}
 .modal .btns button.primary{background:linear-gradient(#FFDB74,#FFBE2B);color:#2B1E4A;--key-edge:#BE7B00;font-weight:700}
 :root[data-theme="dark"] .modal{--key-edge:#150C33}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .modal{--key-edge:#150C33}}
