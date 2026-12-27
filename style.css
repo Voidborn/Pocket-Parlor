@@ -46,6 +46,8 @@
 html{height:100%}
 body{height:100%;color:var(--fg);font-family:var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:var(--bar,var(--r1))}
 #scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(var(--dim),var(--dim)),radial-gradient(130% 62% at 50% 34%,var(--rg),transparent 72%),linear-gradient(var(--r1),var(--r2))}
+/* the top edge starts in the colour of the phone's status bar, so no seam shows */
+#blend{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 130px);z-index:-1;pointer-events:none;background:linear-gradient(var(--bar,var(--r1)) env(safe-area-inset-top,0px),transparent)}
 :root[data-game] #scene::before{content:"";position:absolute;inset:0;background:url(img/grain.png) 0 0/128px;opacity:.6}
 #scene svg{position:absolute}
 #scene .emblem{left:50%;bottom:16%;width:min(66vw,34vh);translate:-50% 0;opacity:.085}
@@ -61,20 +63,19 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 
 /* ---------- raised keys: every button you press ---------- */
 .icon-btn,.tool,.sdk-num,.modal .btns button,.lv-hero .go,.upd,.danger{border:0;background:var(--key);color:var(--key-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 var(--key-edge),0 7px 14px rgba(12,4,36,.24);transition:transform .09s,box-shadow .09s}
-.icon-btn:active,.tool:active:not([disabled]),.sdk-num:active,.modal .btns button:active,.lv-hero:active .go,.upd:active,.danger:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 var(--key-edge),0 2px 5px rgba(12,4,36,.3)}
+.icon-btn:active,.tool:active:not([disabled]),.sdk-num:active,.modal .btns button:active,.lv-hero .go:active,.upd:active,.danger:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 var(--key-edge),0 2px 5px rgba(12,4,36,.3)}
 
 /* ---------- home ---------- */
-.home{overflow-y:auto;padding:12px 14px 24px;display:block;scrollbar-width:none}
+.home{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 14px;display:block;scrollbar-width:none}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 2px}
-.logo{position:relative;isolation:isolate;font-family:var(--display);font-weight:400;font-size:clamp(1.75rem,8.7vw,3rem);line-height:1;letter-spacing:.005em;color:#fff;padding:2px 0 6px 5px;white-space:nowrap}
+.logo{position:relative;isolation:isolate;font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,10.600vw,3.2rem);line-height:1;letter-spacing:.005em;color:#fff;padding:2px 0 6px 5px;white-space:nowrap}
 .logo span{display:inline-block;position:relative}
 .logo span+span{color:var(--sun)}
 .logo span::before,.logo span::after{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;-webkit-text-stroke:.2em #5A34C4;paint-order:stroke fill;color:#5A34C4;text-shadow:0 .035em 0 #5A34C4,0 .07em 0 #44229F}
 .logo span::after{z-index:-2;-webkit-text-stroke:.2em #351A80;color:#351A80;top:.095em;text-shadow:0 .1em .16em rgba(30,10,80,.4)}
-.head-btns{display:flex;gap:9px;padding-bottom:3px}
-.icon-btn{flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center}
-.icon-btn svg{width:24px;height:24px}
-.trophy,.upd{--key:linear-gradient(#FFDB74,#FFBE2B);--key-edge:#BE7B00;--key-ink:#2B1E4A}
+.icon-btn{flex:none;width:50px;height:50px;border-radius:16px;display:grid;place-items:center}
+.icon-btn svg{width:27px;height:27px}
+.upd{--key:linear-gradient(#FFDB74,#FFBE2B);--key-edge:#BE7B00;--key-ink:#2B1E4A}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 @media (min-width:640px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
 .tile,.cont{position:relative;border:0;overflow:hidden;isolation:isolate;color:#fff;text-align:left;background:radial-gradient(90% 70% at 50% 26%,rgba(255,255,255,.36),transparent 70%),linear-gradient(var(--t1),var(--t2));box-shadow:inset 0 1.500px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(10,2,40,.22),0 2px 3px rgba(24,10,60,.22),0 7px 14px rgba(24,10,60,.22);transition:transform .12s}
@@ -84,12 +85,14 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .tile .art{margin:0 -5px 6px}
 .corner{display:none}
 .tile .art>.corner{position:absolute;right:0;top:0;width:80px;height:89px}
-.tile .art>svg{display:block;height:clamp(62px,8.600vh,84px);width:100%;overflow:visible}
+.tile .art>svg{display:block;height:clamp(60px,8vh,84px);width:100%;overflow:visible}
 .tile h2,.tile .best{position:relative;white-space:nowrap}
 .tile h2{font-family:var(--display);font-weight:400;font-size:clamp(.86rem,4.100vw,1.15rem);line-height:1.1;text-shadow:0 1.500px 0 rgba(16,4,50,.35)}
-.tile .best{font-size:.78rem;font-weight:500;margin-top:3px;text-shadow:0 1px 1px rgba(16,4,50,.45)}
+.tile .best{font-size:.84rem;font-weight:500;margin-top:3px;text-shadow:0 1px 1px rgba(16,4,50,.45)}
 .tile .best.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sun);margin-right:5px;translate:0 -1px}
 .home,.scores-body,.lv-body{outline:none}
+/* with the Continue card on top, the pictures shrink so all games still fit */
+.home:has(.cont) .tile .art>svg{height:clamp(48px,5.900vh,84px)}
 /* the game in progress */
 .cont{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;border-radius:24px;padding:10px 14px 13px 8px;background:radial-gradient(60% 120% at 20% 30%,rgba(255,255,255,.34),transparent 70%),linear-gradient(var(--t1),var(--t2))}
 .cont .art{flex:none;width:98px}
@@ -110,31 +113,30 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .topbar{display:flex;align-items:center;gap:11px;padding:10px 12px 8px}
 .gtitle{font-family:var(--display);font-weight:400;font-size:clamp(1.2rem,5.400vw,1.7rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:2px}
 :root[data-game] .gtitle{text-shadow:0 2px 0 rgba(0,0,0,.24)}
-.hud{display:flex;gap:5px}
-.pill{min-width:50px;border:0;background:var(--well);color:#fff;border-radius:13px;padding:5px 8px;display:flex;flex-direction:column;align-items:center;line-height:1.12;box-shadow:inset 0 1px 3px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.12)}
-.pill b{font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums}
-.pill.bump b{animation:bump .35s cubic-bezier(.3,1.6,.5,1)}
-@keyframes bump{40%{scale:1.3}}
-.pill small{font-size:.68rem;font-weight:500;color:rgba(255,255,255,.84)}
-/* the name opens the game menu: mode, rules, settings */
-.gname{flex:1;min-width:0;font:inherit}
-#gmenu{display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:100%;border:0;background:none;padding:0;text-align:left}
-#gmenu .gtitle{font-size:clamp(1rem,4.900vw,1.45rem);line-height:1.1;max-width:100%;padding:0 0 1px}
-.gmode{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:4px 7px 4px 11px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);font-size:.8rem;font-weight:600;line-height:1.15;white-space:nowrap}
-.chev{width:15px;height:15px;flex:none}
-#gmenu:active .gmode{background:rgba(255,255,255,.3)}
-@media (max-width:360px){.topbar{gap:8px;padding:10px 8px 8px}.topbar .icon-btn{width:40px;height:40px;border-radius:14px}.gtitle{text-overflow:clip}.hud{gap:4px}.pill{min-width:0;padding:5px 7px}.pill b{font-size:.9rem}.pill small{font-size:.62rem}.modal{padding:26px 16px 20px}.set-row{font-size:.92rem}.set-row .seg button{padding:9px 10px}}
+/* one figure, plain text: nothing up here that looks like a button but isn't one */
+.hud{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.hud b{font-weight:700;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.hud b.bump{animation:bump .35s cubic-bezier(.3,1.6,.5,1)}
+.hud small{font-size:.86rem;font-weight:500;color:var(--fg-soft)}
+@keyframes bump{40%{scale:1.2}}
+.gname{flex:1;min-width:0}
+.gname .gtitle{font-size:clamp(1.05rem,5.200vw,1.6rem);line-height:1.1;padding:0 0 2px}
+#gmode{font-size:1.02rem;font-weight:600;line-height:1.2}
+#gmode:empty{display:none}
+@media (max-width:360px){.topbar{gap:8px;padding:10px 8px 8px}.topbar .icon-btn{width:44px;height:44px;border-radius:14px}.hud b{font-size:1.1rem}.hud small{font-size:.78rem}.modal{padding:26px 16px 20px}.set-row{font-size:.92rem}.set-row .seg button{padding:9px 10px}}
 .stage{flex:1;position:relative;min-height:0;overflow:hidden;isolation:isolate}
-.toolbar{display:flex;gap:9px;padding:10px 12px 14px;justify-content:center}
-.tool{flex:1;max-width:124px;border-radius:18px;padding:8px 4px 8px;font-weight:600;font-size:.78rem;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tool svg{width:23px;height:23px}
+.toolbar{display:flex;gap:8px;padding:10px 10px 12px;justify-content:center}
+.tool{flex:1;max-width:170px;min-height:68px;border-radius:19px;padding:8px 2px;font-weight:600;font-size:.92rem;line-height:1.1;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tool svg{width:27px;height:27px;flex:none}
+.toolbar.many{gap:6px}
+.toolbar.many .tool{font-size:.84rem;border-radius:17px}
 .tool[disabled]{background:var(--glass);color:var(--fg);opacity:.5;box-shadow:inset 0 0 0 1px var(--glass-edge);cursor:default}
-.tool.cta{--key:linear-gradient(#FFDB74,#FFBE2B);--key-edge:#BE7B00;--key-ink:#2B1E4A;flex:1.5;max-width:180px;font-weight:700}
+.tool.cta{--key:linear-gradient(#FFDB74,#FFBE2B);--key-edge:#BE7B00;--key-ink:#2B1E4A;flex:1.5;max-width:200px;font-weight:700}
 /* Dig / Flag: a two-way switch, the lit half is what a tap does */
 .duo{flex:2;max-width:240px;display:flex;gap:4px;padding:4px;border-radius:20px;background:var(--well);box-shadow:inset 0 2px 5px rgba(0,0,0,.3)}
 .duo.off{opacity:.5}
-.duo button{flex:1;border:0;background:none;border-radius:16px;color:#fff;font-weight:600;font-size:.78rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px}
-.duo svg{width:23px;height:23px}
+.duo button{flex:1;border:0;background:none;border-radius:16px;color:#fff;font-weight:600;font-size:.92rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px}
+.duo svg{width:27px;height:27px}
 .duo button[aria-pressed="true"]{background:linear-gradient(#FFDB74,#FFBE2B);color:#2B1E4A;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #BE7B00}
 .tool.on{--key:linear-gradient(#FFDB74,#FFBE2B);--key-ink:#2B1E4A;transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(120,60,0,.4),0 1px 0 #BE7B00}
 
@@ -190,7 +192,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .sdk-grid,.mn-grid,.t48-board,.bk-board{border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 0 rgba(8,2,30,.34),0 16px 32px rgba(8,2,30,.36)}
 
 /* ---------- sudoku ---------- */
-.sdk{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:4px 12px}
+.sdk{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:4px 12px}
 .sdk-grid{display:grid;grid-template-columns:repeat(9,1fr);width:var(--gs);height:var(--gs);overflow:hidden;background:var(--surface)}
 .sdk-cell{border:0;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);background:transparent;display:grid;place-items:center;position:relative;font-size:calc(var(--gs)/9*.58);font-weight:500;color:var(--user-ink);transition:background .12s}
 .sdk-cell:nth-child(9n){border-right:0}
@@ -211,10 +213,19 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 @keyframes pop{40%{transform:scale(1.18)}}
 .notes{position:absolute;inset:3px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:calc(var(--gs)/9*.25);font-weight:600;color:var(--ink-soft);line-height:1;place-items:center}
 .sdk-cell.sel .notes{color:#4B3A10}
-.sdk-pad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:var(--gs)}
-.sdk-num{border-radius:13px;padding:9px 0 6px;display:flex;flex-direction:column;align-items:center;line-height:1}
-.sdk-num b{font-size:1.45rem;font-weight:600}
-.sdk-num small{font-size:.66rem;color:var(--ink-soft);margin-top:3px;min-height:.7rem}
+.sdk-side{display:flex;flex-direction:column;align-items:center;gap:10px}
+.sdk-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 8px;width:var(--gs)}
+.sdk-num{height:var(--kh);border-radius:16px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.sdk-num b{font-size:1.75rem;font-weight:600}
+.sdk-num svg{width:26px;height:26px}
+.sdk-num small{font-size:.78rem;color:var(--ink-soft);margin-top:2px;min-height:.8rem}
+/* only with Notes switched on */
+.sdk-auto{visibility:hidden;border:0;border-radius:999px;padding:9px 18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);font-weight:600;font-size:.95rem}
+.sdk.pencil .sdk-auto{visibility:visible}
+.sdk.tight .sdk-auto{display:none}
+.sdk.side{flex-direction:row}
+.sdk.side .sdk-pad{grid-template-columns:repeat(3,62px);width:auto}
+.sdk.side .sdk-num:last-child{grid-column:span 3}
 .sdk-num.done{opacity:.35}
 
 /* ---------- mines: dark raised squares are covered, the bright flat area is open ---------- */
@@ -301,17 +312,15 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .modal .x:focus-visible{border-radius:50%;outline-offset:-4px}
 .sheet .modal h2{padding:0 44px;font-size:1.7rem}
 .modal .btns button.risk{background:linear-gradient(#EC4460,#C91A3F);color:#fff;--key-edge:#85102B;font-weight:700}
-/* mode list */
-.modes{display:grid;gap:6px;margin-top:18px;text-align:left}
-.modes button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;border:0;border-radius:18px;padding:8px 14px;background:var(--surface-2);text-align:left}
-.modes i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink-soft)}
-.modes button>span{flex:1;min-width:0}
-.modes b{display:block;font-weight:600;font-size:1rem}
-.modes small{display:block;font-size:.84rem;color:var(--ink-soft);margin-top:1px;line-height:1.3}
-.modes em{font-style:normal;font-size:.84rem;font-weight:600;color:var(--ink-soft);white-space:nowrap}
-.modes button[aria-checked="true"]{background:linear-gradient(#FFDB74,#FFC23A);color:#2B1E4A}
-.modes button[aria-checked="true"] :is(small,em){color:#4F3A14}
-.modes button[aria-checked="true"] i{box-shadow:inset 0 0 0 7px #2B1E4A;background:#fff}
+/* how hard should it be */
+.modes{display:grid;gap:9px;margin-top:18px;text-align:left}
+.modes button{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;border:0;border-radius:20px;padding:10px 18px;background:var(--surface-2);text-align:left}
+.modes span{flex:1;min-width:0}
+.modes b{display:block;font-weight:700;font-size:1.2rem}
+.modes small{display:block;font-size:.95rem;color:var(--ink-soft);margin-top:1px;line-height:1.3}
+.modes em{font-style:normal;font-size:.95rem;font-weight:600;color:var(--ink-soft);white-space:nowrap}
+.modes .now{background:linear-gradient(#FFDB74,#FFC23A);color:#2B1E4A}
+.modes .now :is(small,em){color:#4F3A14}
 .acts{display:flex;gap:8px;margin-top:14px}
 .acts button{flex:1;min-height:48px;border:0;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1.500px var(--hair);font-weight:600;font-size:.94rem}
 .acts button:active,.modes button:active{filter:brightness(.94)}
@@ -324,7 +333,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .switch[aria-checked="true"]{background:#148F74}
 .switch[aria-checked="true"] i{translate:24px 0}
 .modal h2{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.02}
-.modal p{color:var(--ink-soft);margin-top:10px;line-height:1.4}
+.modal p{color:var(--ink-soft);margin-top:10px;line-height:1.4;font-size:1.02rem}
 .modal .lines{margin:16px 0 4px;display:grid;gap:1px;border-radius:16px;overflow:hidden}
 .modal .line{display:flex;justify-content:space-between;font-size:.98rem;padding:9px 14px;background:var(--surface-2)}
 .modal .line b{font-variant-numeric:tabular-nums;font-weight:600}
@@ -367,14 +376,14 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .bottle.sel .glass{box-shadow:inset 0 0 0 2px #fff,0 0 20px rgba(255,236,160,.75)}
 .bottle::before{content:"";position:absolute;left:-10%;right:-10%;top:-5px;height:10px;border-radius:6px;background:linear-gradient(#FFFFFF,#BFC6EC);box-shadow:0 2px 3px rgba(10,4,40,.32);z-index:2}
 /* reflections on the glass, above the liquid */
-.bottle .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(10,4,40,.16),transparent 14%,rgba(255,255,255,.5) 17%,rgba(255,255,255,.34) 27%,transparent 30%,transparent 72%,rgba(255,255,255,.22) 88%,rgba(10,4,40,.14));box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);pointer-events:none;z-index:3}
+.bottle .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 15%,rgba(255,255,255,.6) 16% 21%,transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.42);pointer-events:none;z-index:3}
 .bottle .liq{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse}
 .bottle .seg{position:relative;display:grid;place-items:center;height:var(--seg);transform-origin:bottom;margin-top:-.5px}
 .bottle .seg:first-child{height:calc(var(--seg) + var(--bw)*.1)}
 /* a curved edge where two colours meet, and a bright surface on top */
 .bottle .seg::before{content:"";position:absolute;left:0;right:0;bottom:calc(var(--bw)*-.08);height:calc(var(--bw)*.16);border-radius:50%;background:inherit}
-.bottle .seg:last-child::after{content:"";position:absolute;left:0;right:0;top:calc(var(--bw)*-.09);height:calc(var(--bw)*.18);border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.4)),var(--c,#B7B2CC)}
-.bottle .seg .sym{position:relative;z-index:1;width:min(calc(var(--seg)*.6),calc(var(--bw)*.5));height:auto;opacity:.72}
+.bottle .seg:last-child::after{content:"";position:absolute;left:0;right:0;top:calc(var(--bw)*-.09);height:calc(var(--bw)*.18);border-radius:50%;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.3)),var(--c,#B7B2CC)}
+.bottle .seg .sym{position:relative;z-index:1;width:min(calc(var(--seg)*.6),calc(var(--bw)*.5));height:auto;opacity:.6}
 .bottle .seg.hid{background:#5C5784;color:#fff;font-style:normal;font-weight:700;font-size:min(calc(var(--seg)*.6),calc(var(--bw)*.55))}
 .bottle .seg.hid+.hid{box-shadow:inset 0 -1px 0 rgba(255,255,255,.2)}
 .bottle .seg.rv{animation:segrv .35s ease-out}
@@ -473,16 +482,14 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
   #game:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 118px;grid-template-rows:auto minmax(0,1fr)}
   #game .topbar{grid-column:1/3;padding-top:6px}
   #game .stage{grid-column:1;grid-row:2;margin-bottom:6px}
-  #gmenu{flex-direction:row;align-items:center;gap:10px}
+  #game .gname{display:flex;align-items:baseline;gap:12px}
+  #game .hud{flex-direction:row;align-items:baseline;gap:6px}
   #game .toolbar{grid-column:2;grid-row:2;flex-direction:column;justify-content:flex-start;padding:0 8px 8px 6px;overflow-y:auto;gap:8px}
   #game .tool{flex:none;max-width:none;flex-direction:row;justify-content:center;gap:6px;padding:7px 4px}
   #game .duo{flex:none;max-width:none}
 }
 
 /* ---------- level select ---------- */
-.pill.lvl{cursor:pointer;background:linear-gradient(#FFDB74,#FFBE2B);color:#2B1E4A;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #BE7B00,0 4px 8px rgba(12,4,36,.3);font:inherit;line-height:1.12;transition:transform .08s,box-shadow .08s}
-.pill.lvl small{color:#2B1E4A;font-weight:600}
-.pill.lvl:active{transform:translateY(2px);box-shadow:0 0 0 #BE7B00}
 .st{display:inline-flex;gap:1px;font-size:.78rem;line-height:1}
 .st svg{width:1em;height:1em;fill:rgba(20,8,48,.3);stroke:none}
 .st.big{display:flex;justify-content:center;gap:4px;font-size:3.4rem;margin-top:14px}
@@ -490,22 +497,24 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .st.big svg.on{filter:drop-shadow(0 3px 3px rgba(150,80,0,.45));animation:pop .4s cubic-bezier(.3,1.6,.5,1) backwards}
 .st.big svg:nth-child(2){animation-delay:.18s;translate:0 -9px}
 .st.big svg:nth-child(3){animation-delay:.36s}
-.lv-wrap{position:fixed;inset:0;z-index:45;background:linear-gradient(var(--dim),var(--dim)),radial-gradient(130% 62% at 50% 20%,var(--rg),transparent 72%),linear-gradient(var(--r1),var(--r2));animation:scr .22s ease-out;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.lv-wrap{position:fixed;inset:0;z-index:45;background:linear-gradient(var(--bar,var(--r1)) env(safe-area-inset-top,0px),transparent calc(env(safe-area-inset-top,0px) + 130px)),linear-gradient(var(--dim),var(--dim)),radial-gradient(130% 62% at 50% 20%,var(--rg),transparent 72%),linear-gradient(var(--r1),var(--r2));animation:scr .22s ease-out;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .lv-in{height:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column}
 .lv-body{flex:1;overflow-y:auto;padding:8px 16px 28px}
-.lv-hero{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:26px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge),inset 0 1px 0 rgba(255,255,255,.3);padding:16px 18px}
+.lv-hero{flex:none;margin:2px 14px 6px;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:26px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge),inset 0 1px 0 rgba(255,255,255,.3);padding:16px 18px}
 .lv-hero .txt{flex:1;min-width:0}
-.lv-hero small{display:block;font-size:.84rem;font-weight:500;color:var(--fg-soft)}
+.lv-hero small{display:block;font-size:.95rem;font-weight:500;color:var(--fg-soft)}
 .lv-hero strong{display:block;font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1.1}
-.lv-hero .txt span{display:block;font-size:.9rem;margin-top:3px;color:var(--fg-soft)}
+.lv-hero .txt span{display:block;font-size:.98rem;margin-top:3px;color:var(--fg-soft)}
 .lv-hero .go{flex:none;border-radius:18px;--key:linear-gradient(#FFDB74,#FFBE2B);--key-edge:#BE7B00;--key-ink:#2B1E4A;font-weight:700;padding:13px 22px}
-.lv-note{display:flex;align-items:center;gap:8px;color:var(--fg-soft);font-size:.88rem;margin:16px 2px 0}
+.gos{flex:none;display:flex;flex-direction:column;gap:12px}
+.lv-hero .again{--key:linear-gradient(#FFFFFF,#F1EBFD);--key-edge:#8F83B5}
+.lv-note{display:flex;align-items:center;gap:8px;color:var(--fg-soft);font-size:.96rem;line-height:1.35;margin:16px 2px 0}
 .lv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
 @media (min-width:600px){.lv-grid{grid-template-columns:repeat(8,1fr)}}
 @media (orientation:landscape) and (max-height:500px){.lv-grid{grid-template-columns:repeat(10,1fr)}}
 .lv-node{position:relative;aspect-ratio:1;min-width:0;border:0;border-radius:20px;background:var(--key);color:var(--key-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 var(--key-edge),0 7px 12px rgba(12,4,36,.24);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;transition:transform .08s,box-shadow .08s}
 .lv-node b{font-family:var(--display);font-weight:400;font-size:1.4rem;line-height:1}
-.lv-node small{font-size:.74rem;font-weight:700}
+.lv-node small{font-size:.86rem;font-weight:700}
 .lv-node:active{transform:translateY(3px);box-shadow:0 0 0 var(--key-edge)}
 .lv-node.cur{background:linear-gradient(#FFDB74,#FFBE2B);color:#2B1E4A;--key-edge:#BE7B00;animation:lvp 1s ease-in-out infinite alternate}
 @keyframes lvp{to{scale:1.06}}
@@ -513,7 +522,6 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .lv-node.wob{animation:wob .32s}
 .lv-node.lock{background:var(--well);box-shadow:inset 0 2px 5px rgba(0,0,0,.25);color:rgba(255,255,255,.62)}
 .lv-node.lock svg{width:.95rem;height:.95rem}
-.lv-node em{position:absolute;top:-6px;right:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:linear-gradient(#FF8FB1,#FF5D8F);color:#2B1E4A;font-style:normal;font-weight:700;font-size:.74rem;display:grid;place-items:center;box-shadow:0 2px 4px rgba(12,4,36,.4)}
 
 .spark{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:0 0 8px currentColor;pointer-events:none;z-index:9999;animation:spark .65s cubic-bezier(.15,.7,.3,1) forwards}
 .spark.sq{border-radius:2px;rotate:45deg}

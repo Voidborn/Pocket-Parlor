@@ -18,22 +18,20 @@
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
+<div id="blend" aria-hidden="true"></div>
 <div id="app">
-  <section class="screen home" id="home">
+  <section class="screen" id="home">
+   <div class="home">
     <header class="brand">
       <div>
         <h1 class="logo"><span data-t="Pocket">Pocket</span> <span data-t="Parlor">Parlor</span></h1>
       </div>
-      <div class="head-btns"><button class="icon-btn" id="toSettings" aria-label="Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
-      </button>
-      <button class="icon-btn trophy" id="toScores" aria-label="High scores">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.8 4.2M16 6h3.5a3 3 0 0 1-3.8 4.2"/><path d="M12 13v3M8.5 20h7M9.5 16h5v4h-5z"/></svg>
-      </button></div>
     </header>
     <button class="upd" id="update" hidden>New version ready. Tap to reload</button>
     <div id="cont"></div>
     <div class="tiles" id="tiles"></div>
+   </div>
+   <footer class="toolbar"><button class="tool" id="toScores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.8 4.2M16 6h3.5a3 3 0 0 1-3.8 4.2"/><path d="M12 13v3M8.5 20h7M9.5 16h5v4h-5z"/></svg><span>High scores</span></button><button class="tool" id="toSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Settings</span></button></footer>
   </section>
 
   <section class="screen" id="game" hidden>
@@ -41,8 +39,9 @@
       <button class="icon-btn" id="back" aria-label="Back to games">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <h1 class="gname"><button id="gmenu" aria-haspopup="dialog"><span class="gtitle" id="gtitle"></span><span class="gmode"><span id="gmode"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button></h1>
-      <div class="hud" id="hud"></div>
+      <div class="gname"><h1 class="gtitle" id="gtitle"></h1><p id="gmode"></p></div>
+      <div class="hud" id="hud" aria-live="off"></div>
+      <button class="icon-btn" id="help" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.600a4 4 0 1 1 5.800 3.600c-1.200.6-1.800 1.300-1.800 2.600"/><path d="M12 19.200v.1"/></svg></button>
     </header>
     <main class="stage" id="stage"></main>
     <footer class="toolbar" id="tools"></footer>
@@ -74,6 +73,8 @@ function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|
 
 const ICONS = {
   new:'<path d="M4.5 12a7.5 7.5 0 0 1 13.2-4.9M19.5 12a7.5 7.5 0 0 1-13.2 4.9"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/>',
+  levels:'<rect x="4" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"/>',
+  next:'<path d="M5 12h13M12.500 6l6 6-6 6"/>',
   undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   erase:'<path d="M8 20 3.5 15.5 14 5l6 6-9 9z"/><path d="M8 20h12M9 10.5l5.5 5.5"/>',
   notes:'<path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
@@ -256,29 +257,29 @@ const Levels = {
     const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="11" width="13" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
     let grid = '';
     for(let i=1;i<=n;i++){
-      const st = this.stars(id, i), cls = i < top ? 'done' : i === top ? 'cur' : 'lock', tag = g.levelInfo(i).tag;
-      grid += `<button class="lv-node ${cls}${i === live ? ' now' : ''}" data-n="${i}" aria-label="Level ${i}, ${cls === 'lock' ? 'locked' : cls === 'cur' ? 'next up' : st + ' of 3 stars'}"><b>${i}</b>${cls === 'done' ? starsHTML(st) : cls === 'cur' ? '<small>Play</small>' : lock}${tag && cls !== 'lock' ? `<em>${tag}</em>` : ''}</button>`;
+      const st = this.stars(id, i), cls = i < top ? 'done' : i === top ? 'cur' : 'lock';
+      grid += `<button class="lv-node ${cls}${i === live ? ' now' : ''}" data-n="${i}" aria-label="Level ${i}, ${cls === 'lock' ? 'locked' : cls === 'cur' ? 'next up' : st + ' of 3 stars'}"><b>${i}</b>${cls === 'done' ? starsHTML(st) : cls === 'cur' ? '<small>Play</small>' : lock}</button>`;
     }
     const w = document.createElement('div'); w.id = 'lvsheet'; w.className = 'lv-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', g.title + ' levels');
-    w.innerHTML = `<div class="lv-in"><header class="topbar"><button class="icon-btn" data-x="1" aria-label="Close levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="gtitle">${g.title} levels</h1><div class="hud"><div class="pill"><b>${this.sum(id)}</b><small>of ${(top - 1)*3} stars</small></div></div></header>
-      <div class="lv-body"><button class="lv-hero" data-n="${hero}"><span class="txt"><small>${live ? 'In progress' : 'Up next'}</small><strong>Level ${hero}</strong><span>${info.desc}</span></span><span class="go">${live ? 'Resume' : 'Play'}</span></button>
-      <p class="lv-note">${starsHTML(3)}<span>Finish without hints${id === 'bottles' ? ', undo or an extra bottle' : ' or undo'} for 3 stars.</span></p>
+    w.innerHTML = `<div class="lv-in"><header class="topbar"><button class="icon-btn" data-x="1" aria-label="Close levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="gtitle">Levels</h1><div class="hud"><b>${this.sum(id)}</b><small>of ${(top - 1)*3} stars</small></div></header>
+      <div class="lv-hero"><span class="txt"><small>${live ? 'In progress' : 'Up next'}</small><strong>Level ${hero}</strong><span>${info.desc}</span></span><span class="gos">${live ? `<button class="go again" data-n="${hero}" data-r="1">Restart</button>` : ''}<button class="go" data-n="${hero}">${live ? 'Resume' : 'Play'}</button></span></div>
+      <div class="lv-body"><p class="lv-note">${starsHTML(3)}<span>Finish without hints${id === 'bottles' ? ', undo or an extra bottle' : ' or undo'} for 3 stars.</span></p>
       <div class="lv-grid">${grid}</div></div></div>`;
     w.addEventListener('click', e=>{
       if(e.target.closest('[data-x]')){ this.dismiss(); return; }
-      const b = e.target.closest('[data-n]'); if(b) this.choose(+b.dataset.n, b);
+      const b = e.target.closest('[data-n]'); if(b) this.choose(+b.dataset.n, b, !!b.dataset.r);
     });
     document.body.appendChild(w);
     if(Clock.running){ Clock.pause(); this.paused = true; }
     const c = w.querySelector('.lv-node.now') || w.querySelector('.lv-node.cur'); if(c && c.scrollIntoView) c.scrollIntoView({block:'center'});
   },
-  choose(n, el){
+  choose(n, el, again){
     const g = current, id = g.id, top = this.top(id);
     if(n > top){ el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); Shell.toast(`Clear level ${top} to unlock more`); return; }
     const mid = g.started && !g.over;
-    if(mid && g.variant === 'levels' && g.lvl === n){ this.close(); return; }
+    if(mid && !again && g.lvl === n){ this.close(); return; }
     const start = ()=>{ this.close(); this.pick[id] = n; startNew('levels'); };
-    if(mid) Shell.modal({title:`Play level ${n}?`, text:'Your current game will be dropped.', buttons:[{label:'Keep playing'}, {label:'Play', primary:true, onClick:start}]});
+    if(mid && !again) Shell.modal({title:`Play level ${n}?`, text:'The level you are playing now will end.', buttons:[{label:'Keep playing'}, {label:'Play', primary:true, onClick:start}]});
     else start();
   }
 };
@@ -386,7 +387,7 @@ function showEnd(g, won, r, nb){
     title: won ? (lv ? `Level ${g.lvl} cleared!` : 'You won!') : (r.title || 'Game over'),
     text: lv && won && g.got < 3 ? 'Finish without help next time for all 3 stars.' : r.text, lines: r.lines, badges: nb,
     body: lv && won ? starsHTML(g.got, true) : '',
-    buttons:[lv ? {label:'Levels', onClick:()=>Levels.open()} : {label:'Home', onClick:()=>go('')}, {label:lv ? (won ? 'Next level' : 'Try again') : 'Play again', primary:true, onClick:()=>startNew(g.variant)}]
+    buttons:[lv ? {label:'Levels', onClick:()=>Levels.open()} : g.variants.length > 1 ? {label:'Difficulty', onClick:()=>askNew()} : {label:'All games', onClick:()=>go('')}, {label:lv ? (won ? 'Next level' : 'Try again') : 'Play again', primary:true, onClick:()=>startNew(g.variant)}]
   });
 }
 function confetti(){
@@ -412,15 +413,10 @@ function saveCurrent(){
 }
 const lastHud = {};
 function updateHud(){
-  if(!current) return;
-  const items = current.hud(), hud = $('#hud');
-  if(current.variant === 'levels') items.unshift(['Level', current.lvl || 1]);
-  hud.innerHTML = items.map(([l,v])=>l === 'Level' ? `<button class="pill lvl" aria-label="Level ${v}. Choose a level"><b>${v}</b><small>Level \u25BE</small></button>` : `<div class="pill"><b>${v}</b><small>${l}</small></div>`).join('');
-  items.forEach(([l, v], i)=>{
-    const k = current.id + l, s = String(v);
-    if(l !== 'Time' && lastHud[k] !== undefined && lastHud[k] !== s) hud.children[i].classList.add('bump');
-    lastHud[k] = s;
-  });
+  const g = current; if(!g) return;
+  const [v, l] = g.hud(), hud = $('#hud'), b = hud.firstChild, same = hud.dataset.g === g.id;
+  if(same && b && b.textContent === String(v)) return;
+  hud.dataset.g = g.id; hud.innerHTML = `<b${same ? ' class="bump"' : ''}>${v}</b><small>${l}</small>`;
 }
 const reduced = ()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* little celebratory spark burst, positioned inside the game stage */
@@ -444,8 +440,9 @@ function burstEl(el, opts){
 function renderTools(){
   const g = current; if(!g) return;
   /* after a game the way on is the one highlighted button */
-  const done = g.over, next = !done ? 'New' : g.variant === 'levels' ? (g.won ? 'Next level' : 'Try again') : 'Play again';
-  const tools = [{id:'new', label:next, icon:'new', cta:done}].concat(g.tools());
+  const done = g.over, lv = !!g.levelInfo;
+  const tools = [lv ? (done ? {id:'go', label:g.won ? 'Next level' : 'Try again', icon:g.won ? 'next' : 'new', cta:true} : {id:'levels', label:'Levels', icon:'levels'}) : {id:'new', label:'New game', icon:'new', cta:done}].concat(g.tools());
+  $('#tools').classList.toggle('many', tools.length > 4);
   const bar = $('#tools'); bar.innerHTML = '';
   for(const t of tools){
     const b = document.createElement(t.pair ? 'div' : 'button'); b.className = 'tool' + (t.on ? ' on' : '') + (t.cta ? ' cta' : '');
@@ -458,52 +455,42 @@ function renderTools(){
     b.innerHTML = icon(t.icon) + `<span>${t.label}</span>`;
     if(t.on != null) b.setAttribute('aria-pressed', t.on ? 'true' : 'false');
     if(t.disabled) b.disabled = true;
-    b.onclick = ()=>{ if(t.id === 'new') askNew(g.variant); else { if(t.id === 'undo') g.aid |= 1; else if(t.id === 'hint') g.aid |= 2; g.tool(t.id); } };
+    b.onclick = ()=>{ if(t.id === 'new') askNew(); else if(t.id === 'levels') Levels.open(); else if(t.id === 'go') startNew('levels'); else { if(t.id === 'undo') g.aid |= 1; else if(t.id === 'hint') g.aid |= 2; g.tool(t.id); } };
     bar.appendChild(b);
   }
 }
 function renderVariants(){
-  const g = current, v = g.variants.find(x=>x.id === g.variant);
-  $('#gmode').textContent = g.variants.length > 1 ? v.label : 'Options';
-  $('#gmenu').setAttribute('aria-label', `${g.title}, ${v.label}. Change mode, rules and settings`);
+  const g = current;
+  $('#gmode').textContent = g.levelInfo ? `Level ${g.lvl || 1}` : g.variants.length > 1 ? g.variants.find(x=>x.id === g.variant).label : '';
 }
 /* what a mode is like, in a few words */
 function modeInfo(g, v){
-  const T = {klondike:{d1:'Turn one card at a time', d3:'Turn three cards, play the top one'}, spider:{1:'Only spades, the easiest', 2:'Spades and hearts', 4:'All four suits, the hardest'},
+  const T = {klondike:{d1:'Turn one card at a time', d3:'Turn three cards at a time'}, spider:{1:'Cards of one suit', 2:'Cards of two suits', 4:'Cards of all four suits'},
     tripeaks:{wrap:'King and Ace connect', nowrap:'King and Ace don\u2019t connect'}, sudoku:{easy:'About 40 numbers given', medium:'About 32 numbers given', hard:'About 27 numbers given', expert:'About 23 numbers given'},
-    blocks:{classic:'The usual board', big:'More room, longer games'}};
+    blocks:{big:'Large board, 10 \u00D7 10', classic:'Usual board, 8 \u00D7 8'}};
   if(T[g.id]) return T[g.id][v] || '';
-  if(v === 'levels') return `Level ${Levels.top(g.id)} is next, ${Levels.sum(g.id)} stars so far`;
-  if(g.id === 'mines'){ const m = MINES[v]; return `${m.C} \u00D7 ${m.R} squares, ${m.M} mines`; }
-  if(g.id === '2048') return `Reach the ${T48[v][1]} tile`;
-  if(g.id === 'mahjong') return `${MJ_LAYOUTS[v].reduce((a, l)=>a + l.length, 0)} tiles`;
+  if(g.id === 'mines'){ const m = MINES[v]; return `${m.C*m.R} squares, ${m.M} mines`; }
+  if(g.id === '2048') return `${T48[v][0]} \u00D7 ${T48[v][0]} board, reach ${num(T48[v][1])}`;
+  if(g.id === 'mahjong') return `${MJ_LAYOUTS[v].reduce((a, l)=>a + l.length, 0)} tiles${v === 'turtle' ? ', the classic turtle' : ''}`;
   if(g.id === 'bubble') return `${g.CFG[v].n} colors, ${g.CFG[v].rows} rows`;
-  if(g.id === 'bottles'){ const c = g.CFG[v]; return `${c.n} colors` + (c.cap === 5 ? ', deeper bottles' : '') + (c.hide ? ', hidden layers' : ''); }
-  if(g.id === 'parking'){ const c = PARK[v]; return `${c.N} cars` + (c.hide ? ', some a mystery' : '') + (c.undos === Infinity ? '' : `, ${c.undos} undo${c.undos > 1 ? 's' : ''}`); }
   return '';
 }
+/* the mode last played; games that only have levels ignore an older choice */
+const modeOf = g=>g.variants.some(v=>v.id === prefs[g.id]) ? prefs[g.id] : g.defaultVariant;
 const shortBest = (g, s)=>{ const b = s && g.homeBest(s); return b ? b.replace(/ (score|time)/, '').replace(/Fewest moves (.*)/, 'Best $1 moves') : ''; };
-/* everything about the open game in one place: mode, rules, settings */
-function openMenu(){
-  const g = current; if(!g) return;
-  const rows = g.variants.length < 2 ? '' : `<div class="modes" role="radiogroup" aria-label="Mode">${g.variants.map(v=>`<button role="radio" aria-checked="${v.id === g.variant}" data-v="${v.id}"><i></i><span><b>${v.label}</b><small>${modeInfo(g, v.id)}</small></span><em>${v.id === 'levels' ? '' : shortBest(g, STATS[g.id + ':' + v.id])}</em></button>`).join('')}</div>`;
-  Shell.modal({title:g.title, body:rows + '<div class="acts"><button data-a="how">How to play</button><button data-a="set">Settings</button></div>', onOpen(m){
-    m.addEventListener('click', e=>{
-      const a = e.target.closest('[data-a]'), b = e.target.closest('[data-v]');
-      if(a){ a.dataset.a === 'how' ? Shell.help(g) : openSettings(); return; }
-      if(!b) return;
-      const v = b.dataset.v; closeModal();
-      if(v !== g.variant){ if(v === 'levels') delete Levels.pick[g.id]; askNew(v); } else if(v === 'levels') Levels.open();
-    });
-  }});
-}
 function renderChrome(){ renderVariants(); updateHud(); renderTools(); }
-function askNew(v){
-  const g = current;
-  if(g.started && !g.over){
-    Shell.modal({title: v === g.variant ? 'Start over?' : `Switch to ${g.variants.find(x=>x.id === v).label}?`, text:'Your current game ends and counts as a loss.',
-      buttons:[{label:'Keep playing'}, {label:v === g.variant ? 'Start over' : 'Switch', primary:true, onClick:()=>startNew(v)}]});
-  } else startNew(v);
+/* a new game starts with one tap on how hard it should be */
+function askNew(){
+  const g = current; if(!g) return;
+  const mid = g.started && !g.over, text = mid ? 'The game you are playing now will end.' : '';
+  if(g.variants.length < 2){
+    if(mid) Shell.modal({title:'New game?', text, buttons:[{label:'Keep playing'}, {label:'New game', primary:true, onClick:()=>startNew(g.variant)}]});
+    else startNew(g.variant);
+    return;
+  }
+  Shell.modal({title:'New game', text, body:`<div class="modes">${g.variants.map(v=>`<button data-v="${v.id}"${v.id === g.variant ? ' class="now"' : ''}><span><b>${v.label}</b><small>${modeInfo(g, v.id)}</small></span><em>${shortBest(g, STATS[g.id + ':' + v.id])}</em></button>`).join('')}</div>`, onOpen(m){
+    m.addEventListener('click', e=>{ const b = e.target.closest('[data-v]'); if(b){ closeModal(); startNew(b.dataset.v); } });
+  }});
 }
 function startNew(v){
   const g = current; if(!g) return;
@@ -527,7 +514,7 @@ function openGame(g){
     try{ g.variant = saved.variant; if(saved.lvl) Levels.pick[g.id] = saved.lvl; g.aid = saved.aid || 0; g.restore(saved.data); Clock.reset(saved.elapsed||0); Clock.run(); ok = true; }
     catch(e){ clearSave(g); }
   }
-  if(!ok){ Clock.reset(0); g.aid = 0; deal(g, prefs[g.id] || g.defaultVariant); }
+  if(!ok){ Clock.reset(0); g.aid = 0; deal(g, modeOf(g)); }
   renderChrome(); if(g.resize) g.resize();
   /* first visit to a game nobody has played yet: show the rules once */
   if(!prefs['how-' + g.id] && !g.variants.some(v=>(STATS[g.id + ':' + v.id] || {}).played)){ prefs['how-' + g.id] = 1; store.set('pp-prefs', prefs); Shell.help(g); }
@@ -885,7 +872,7 @@ function foundOK(tp, c){ const t = topOf(tp); return t ? (t.s === c.s && t.r ===
 /* ---------------- Klondike ---------------- */
 const klondike = new CardGame({
   id:'klondike', title:'Klondike', color:'#FFC83D', cols:7, tall:3.6,
-  variants:[{id:'d1', label:'Draw 1'}, {id:'d3', label:'Draw 3'}], defaultVariant:'d1',
+  variants:[{id:'d1', label:'Easy'}, {id:'d3', label:'Hard'}], defaultVariant:'d1',
   blurb:'The classic patience',
   deal(v){
     const d = makeDeck(['s','h','d','c'], 1);
@@ -954,7 +941,7 @@ const klondike = new CardGame({
     c.up = true; P[m[3]].cards.push(c); this.moving.add(c.id); this.st.score += 10;
   },
   isWon(){ return this.st.piles.reduce((a,p)=>a + (p.k === 'found' ? p.cards.length : 0), 0) === 52; },
-  hud(){ return [['Score', num(this.st ? this.st.score : 0)], ['Moves', this.st ? this.st.moves : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){
     const secs = Math.max(30, ms/1000), bonus = Math.round(70000/secs), score = this.st.score + bonus;
     return {time:ms, score, moves:this.st.moves, lines:[['Time', fmt(ms)], ['Moves', this.st.moves], ['Speed bonus', '+' + num(bonus)], ['Score', num(score)]]};
@@ -965,7 +952,7 @@ const klondike = new CardGame({
 /* ---------------- Spider ---------------- */
 const spider = new CardGame({
   id:'spider', title:'Spider', color:'#FF5D8F', cols:10, tall:4.2, stockGroups:true,
-  variants:[{id:'1', label:'1 suit'}, {id:'2', label:'2 suits'}, {id:'4', label:'4 suits'}], defaultVariant:'1',
+  variants:[{id:'1', label:'Easy'}, {id:'2', label:'Medium'}, {id:'4', label:'Hard'}], defaultVariant:'1',
   blurb:'Build runs from King to Ace',
   deal(v){
     const suits = v === '1' ? ['s'] : v === '2' ? ['s','h'] : ['s','h','d','c'];
@@ -1038,7 +1025,7 @@ const spider = new CardGame({
     return changed;
   },
   isWon(){ return this.st.runs === 8; },
-  hud(){ return [['Score', num(this.score())], ['Moves', this.st ? this.st.moves : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ return [num(this.score()), 'score']; },
   result(ms){ const score = this.score(); return {time:ms, score, moves:this.st.moves, lines:[['Time', fmt(ms)], ['Moves', this.st.moves], ['Score', num(score)]]}; },
   homeBest(s){ return s.bestScore != null ? `Best score ${num(s.bestScore)}` : null; }
 });
@@ -1104,7 +1091,7 @@ const freecell = new CardGame({
     return null;
   },
   isWon(){ return this.st.piles.reduce((a,p)=>a + (p.k === 'found' ? p.cards.length : 0), 0) === 52; },
-  hud(){ return [['Moves', this.st ? this.st.moves : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ return [this.st ? 52 - this.st.piles.filter(p=>p.k === 'found').reduce((a, p)=>a + p.cards.length, 0) : 52, 'cards left']; },
   result(ms){ return {time:ms, moves:this.st.moves, lines:[['Time', fmt(ms)], ['Moves', this.st.moves]]}; },
   homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
 });
@@ -1167,9 +1154,9 @@ const sudoku = {
   mount(stage){
     this.stage = stage;
     const w = this.root = document.createElement('div'); w.className = 'sdk';
-    w.innerHTML = '<div class="sdk-grid" role="grid" aria-label="Sudoku board"></div><div class="sdk-pad" aria-label="Numbers"></div>';
+    w.innerHTML = '<div class="sdk-grid" role="grid" aria-label="Sudoku board"></div><div class="sdk-side"><div class="sdk-pad" aria-label="Numbers"></div><button class="sdk-auto">Fill in all notes</button></div>';
     stage.appendChild(w);
-    this.gridEl = w.children[0]; this.padEl = w.children[1]; this.cells = [];
+    this.gridEl = w.children[0]; this.padEl = w.querySelector('.sdk-pad'); this.cells = [];
     for(let i=0;i<81;i++){
       const r = i/9|0, c = i%9, b = document.createElement('button');
       b._base = 'sdk-cell' + (c%3 === 2 && c !== 8 ? ' bx-r' : '') + (r%3 === 2 && r !== 8 ? ' bx-b' : '');
@@ -1177,14 +1164,19 @@ const sudoku = {
     }
     this.gridEl.addEventListener('click', e=>{ const b = e.target.closest('.sdk-cell'); if(b && this.st){ this.st.sel = +b.dataset.i; this.draw(); } });
     for(let d=1;d<=9;d++){ const b = document.createElement('button'); b.className = 'sdk-num'; b.dataset.d = d; b.innerHTML = `<b>${d}</b><small></small>`; b.setAttribute('aria-label', 'Number ' + d); this.padEl.appendChild(b); }
-    this.padEl.addEventListener('click', e=>{ const b = e.target.closest('.sdk-num'); if(b) this.input(+b.dataset.d); });
+    const er = document.createElement('button'); er.className = 'sdk-num'; er.dataset.d = 0; er.innerHTML = icon('erase') + '<small>Erase</small>'; this.padEl.appendChild(er);
+    this.padEl.addEventListener('click', e=>{ const b = e.target.closest('.sdk-num'); if(!b) return; +b.dataset.d ? this.input(+b.dataset.d) : this.tool('erase'); });
+    w.querySelector('.sdk-auto').onclick = ()=>this.tool('auto');
     this.resize();
   },
   unmount(){ this.root.remove(); },
   resize(){
     const W = this.stage.clientWidth, H = this.stage.clientHeight;
-    const gs = Math.floor(Math.max(200, Math.min(W - 24, H - 90, 560)));
-    this.root.style.setProperty('--gs', gs + 'px');
+/* sideways: numbers beside the board; upright: below it in two rows of large keys */
+    const side = W > H*1.15, full = Math.min(W - 24, 560), kh = side ? Math.max(40, Math.min(62, (H - 80)/4)) : Math.max(42, Math.min(64, (H - full - 40)/2));
+    const gs = Math.floor(Math.max(190, side ? Math.min(H - 14, W - 250, 560) : Math.min(full, H - kh*2 - 38)));
+    this.root.style.setProperty('--gs', gs + 'px'); this.root.style.setProperty('--kh', kh + 'px');
+    this.root.classList.toggle('side', side); this.root.classList.toggle('tight', !side && H - gs - kh*2 < 96);
   },
   newGame(v){
     this.variant = v; const {puz, sol} = SDK.generate(v);
@@ -1210,7 +1202,8 @@ const sudoku = {
     }
     const left = new Array(10).fill(9);
     for(let i=0;i<81;i++) if(st.val[i] && st.val[i] === st.sol[i]) left[st.val[i]]--;
-    [...this.padEl.children].forEach((b, k)=>{ const d = k+1; b.querySelector('small').textContent = left[d] || ''; b.classList.toggle('done', !left[d]); });
+    this.root.classList.toggle('pencil', this.notesMode);
+    [...this.padEl.children].slice(0, 9).forEach((b, k)=>{ const d = k+1; b.querySelector('small').textContent = left[d] || ''; b.classList.toggle('done', !left[d]); });
   },
   push(){ this.undoStack.push(JSON.stringify([this.st.val, this.st.notes])); if(this.undoStack.length > 150) this.undoStack.shift(); },
   editable(i){ const st = this.st; return i >= 0 && !st.puz[i] && !(st.val[i] && st.val[i] === st.sol[i]); },
@@ -1272,9 +1265,7 @@ const sudoku = {
   tools(){
     return [
       {id:'undo', label:'Undo', icon:'undo', disabled:!this.undoStack.length || this.over},
-      {id:'erase', label:'Erase', icon:'erase', disabled:this.over},
       {id:'notes', label:'Notes', icon:'notes', on:this.notesMode, disabled:this.over},
-      {id:'auto', label:'Auto', icon:'auto', disabled:this.over},
       {id:'hint', label:'Hint', icon:'hint', disabled:this.over}
     ];
   },
@@ -1283,7 +1274,7 @@ const sudoku = {
     else if(id === 'erase') this.erase();
     else if(id === 'hint') this.hint();
     else if(id === 'auto') this.autoNotes();
-    else if(id === 'notes'){ this.notesMode = !this.notesMode; renderTools(); }
+    else if(id === 'notes'){ this.notesMode = !this.notesMode; this.root.classList.toggle('pencil', this.notesMode); renderTools(); }
   },
   key(e){
     if(!this.st) return;
@@ -1295,7 +1286,7 @@ const sudoku = {
     const mv = {ArrowUp:-9, ArrowDown:9, ArrowLeft:-1, ArrowRight:1}[e.key];
     if(mv){ e.preventDefault(); const s = st.sel < 0 ? 40 : st.sel, n = s + mv; if(n >= 0 && n < 81 && !(Math.abs(mv) === 1 && (n/9|0) !== (s/9|0))){ st.sel = n; this.draw(); } }
   },
-  hud(){ return [['Mistakes', this.st ? this.st.mistakes : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ const st = this.st; return [st ? st.val.filter((v, i)=>v !== st.sol[i]).length : 0, 'squares left']; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)], ['Mistakes', this.st.mistakes], ['Hints', this.st.hints]]}; },
   homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
 };
@@ -1455,7 +1446,7 @@ const mines = {
   },
   tool(id){ if(id === 'hint'){ this.hint(); return; } if(id === 'flag'){ this.flagMode = !this.flagMode; renderTools(); } },
   key(e){ if(e.key.toLowerCase() === 'f') this.tool('flag'); },
-  hud(){ const st = this.st; const flags = st ? st.f.reduce((a,b)=>a+b, 0) : 0; return [['Mines', st ? st.M - flags : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ const st = this.st; return [st ? st.M - st.f.reduce((a, b)=>a + b, 0) : 0, 'mines left']; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)]]}; },
   homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
 };
@@ -1466,7 +1457,7 @@ let T48N = 4;
 const TILE = {2:'#FFF1C2', 4:'#FFE08A', 8:'#FFC83D', 16:'#FFA94D', 32:'#FF8A6B', 64:'#FF5D8F', 128:'#E77BEA', 256:'#B69CFF', 512:'#8F7BFF', 1024:'#5FA0FF', 2048:'#2EC4A6'};
 const g2048 = {
   id:'2048', title:'2048', color:'#B69CFF', blurb:'Slide and merge the tiles',
-  variants:[{id:'mini', label:'3 × 3'}, {id:'classic', label:'4 × 4'}, {id:'big', label:'5 × 5'}], defaultVariant:'classic',
+  variants:[{id:'big', label:'Easy'}, {id:'classic', label:'Medium'}, {id:'mini', label:'Hard'}], defaultVariant:'classic',
   started:false, over:false, hist:[], variant:'classic',
   statKey(){ return '2048:' + this.variant; },
   mount(stage){
@@ -1584,7 +1575,7 @@ const g2048 = {
       if(maxT >= T48[this.variant][1] && !this.st.reached){
         this.st.reached = true; const nb = Stats.win(this.statKey(), {}); saveCurrent(); confetti();
         Shell.modal({center:true, title:`You made ${T48[this.variant][1]}!`, text:'Keep sliding to chase a bigger tile.', lines:[['Score', num(this.st.score)]], badges:nb,
-          buttons:[{label:'New game', onClick:()=>askNew(this.variant)}, {label:'Keep going', primary:true}]});
+          buttons:[{label:'New game', onClick:()=>askNew()}, {label:'Keep going', primary:true}]});
       } else if(!this.canMove()){
         this.over = true; Clock.pause();
         const nb = this.st.score > this.startBest && this.startBest > 0 ? ['New high score'] : [];
@@ -1663,7 +1654,7 @@ const g2048 = {
     const d = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', a:'left', d:'right', w:'up', s:'down'}[e.key];
     if(d){ e.preventDefault(); this.move(d); }
   },
-  hud(){ const s = Stats.get(this.statKey()); const sc = this.st ? this.st.score : 0; return [['Score', num(sc)], ['Best', num(Math.max(sc, s.bestScore||0))]]; },
+  hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){ return {time:ms, score:this.st.score}; },
   homeBest(s){ return s.bestScore ? `Best score ${num(s.bestScore)}` : null; }
 };
@@ -1681,7 +1672,7 @@ function renderHome(){
     b.onclick = ()=>go(lead.id); cont.appendChild(b);
   }
   for(const g of GAMES){
-    const v = prefs[g.id] || g.defaultVariant, s = STATS[g.id + ':' + v], ever = g.variants.some(x=>(STATS[g.id + ':' + x.id] || {}).played);
+    const v = modeOf(g), s = STATS[g.id + ':' + v], ever = g.variants.some(x=>(STATS[g.id + ':' + x.id] || {}).played);
     const best = saves[g.id] ? 'In progress' : v === 'levels' ? `Level ${Levels.top(g.id)}` : shortBest(g, s) || (ever ? 'No win yet' : 'New');
     const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--t1', ROOM[g.id].t1); b.style.setProperty('--t2', ROOM[g.id].t2);
     b.setAttribute('aria-label', `${g.title}. ${g.blurb}. ${best}`);
@@ -1698,7 +1689,7 @@ function renderScores(){
   if(games){ const p = document.createElement('p'); p.className = 'sc-sum'; p.innerHTML = `<b>${num(games)}</b> game${games > 1 ? 's' : ''} played, <b>${num(wins)}</b> won, <b>${Levels.sum('bottles') + Levels.sum('parking')}</b> stars`; body.appendChild(p); }
   for(const [g, vs] of played){
     const sec = document.createElement('section'); sec.className = 'sc-game';
-    let h = `<button class="sc-head" aria-label="Play ${g.title}">${ico(g)}<h2>${g.title}</h2><span>Play</span></button><table><thead><tr><th>Mode</th><th>Best</th><th>Won</th></tr></thead><tbody>`;
+    let h = `<button class="sc-head" aria-label="Play ${g.title}">${ico(g)}<h2>${g.title}</h2><span>Play</span></button><table><thead><tr><th>${g.levelInfo ? '' : 'Difficulty'}</th><th>Best</th><th>Won</th></tr></thead><tbody>`;
     for(const v of vs){
       const s = STATS[g.id + ':' + v.id], sub = []; let main;
       if(v.id === 'levels'){ main = `Level ${s.level || 1}`; sub.push(`${Levels.sum(g.id)} of ${((s.level || 1) - 1)*3} stars`); }
@@ -1726,7 +1717,7 @@ function renderScores(){
 const BUB = ['#FF5D8F','#FFC83D','#2EC4A6','#4D8DFF','#B69CFF','#FF8A2B'];
 const bubble = {
   id:'bubble', title:'Bubble Pop', color:'#7EDFE8', blurb:'Aim, bounce and pop',
-  variants:[{id:'easy', label:'Easy'}, {id:'normal', label:'Normal'}, {id:'hard', label:'Hard'}], defaultVariant:'easy',
+  variants:[{id:'easy', label:'Easy'}, {id:'normal', label:'Medium'}, {id:'hard', label:'Hard'}], defaultVariant:'easy',
   CFG:{easy:{n:4, rows:5, every:7}, normal:{n:5, rows:6, every:6}, hard:{n:6, rows:7, every:5}},
   COLS:10, started:false, over:false, variant:'easy',
   statKey(){ return 'bubble:' + this.variant; },
@@ -2008,23 +1999,26 @@ const bubble = {
     this.dirty = true;
   },
   key(e){ if(e.key === ' ' || e.key.toLowerCase() === 'x'){ e.preventDefault(); this.swap(); } },
-  hud(){ const s = Stats.get(this.statKey()), sc = this.st ? this.st.score : 0; return [['Score', num(sc)], ['Best', num(Math.max(sc, s.bestScore||0))]]; },
+  hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){ return {time:ms, score:this.st.score, lines:[['Score', num(this.st.score)], ['Clear bonus', '+500'], ['Shots', this.st.shots], ['Time', fmt(ms)]]}; },
   homeBest(s){ return s.bestScore ? `Best score ${num(s.bestScore)}` : null; }
 };
 
 /* ---------------- Color Sort ---------------- */
-const LIQ = ['#FF5D8F','#FFD23D','#2EC4A6','#3D7BFF','#B69CFF','#FF8A2B','#8B5A2B','#9BE15D','#23308A','#E53935','#29C5F6','#A0A4AB'];
+const LIQ = ['#FF4FA8','#FFD600','#00B86B','#1476FF','#B14DFF','#FF8000','#8F4A12','#A8F000','#3418B8','#F0141E','#00D4FF','#FFFFFF'];
+/* on screens that can show more (all recent phones) the same colors get the full Display P3 strength */
+const P3 = !!(window.CSS && CSS.supports('color', 'color(display-p3 1 0 0)') && matchMedia('(color-gamut: p3)').matches);
+const liq = i=>P3 ? `color(display-p3 ${[1, 3, 5].map(k=>(parseInt(LIQ[i].slice(k, k + 2), 16)/255).toFixed(3)).join(' ')})` : LIQ[i];
 const bottles = {
   id:'bottles', title:'Color Sort', color:'#C9E86B', blurb:'Pour until each bottle is one color',
-  variants:[{id:'levels', label:'Levels'}, {id:'easy', label:'Easy'}, {id:'medium', label:'Medium'}, {id:'hard', label:'Hard'}, {id:'expert', label:'Expert'}, {id:'deep', label:'Deep'}, {id:'mystery', label:'Mystery'}], defaultVariant:'levels',
+  variants:[{id:'levels', label:'Levels'}], defaultVariant:'levels',
   /* n: colors, cap: how much a bottle holds, hide: only the top layer shows until it is uncovered */
   CFG:{easy:{n:5, cap:4}, medium:{n:8, cap:4}, hard:{n:11, cap:4}, expert:{n:12, cap:4}, deep:{n:10, cap:5}, mystery:{n:9, cap:4, hide:true},
     /* levels: colors grow from 3 to 12; every 5th level from 10 on is a mystery level, every 7th from 21 on has deeper bottles */
     get levels(){ return this.at(Levels.sel('bottles')); },
     at(L){ const cap = L > 20 && L % 7 === 0 ? 5 : 4; return {n:Math.min(cap === 5 ? 10 : 12, 3 + Math.floor(Math.sqrt(2*(L - 1)))), cap, hide:L >= 10 && L % 5 === 0}; }},
   CAP:4, started:false, over:false, variant:'easy', undoStack:[],
-  levelInfo(L){ const c = this.CFG.at(L); return {desc:`${c.n} colors` + (c.cap === 5 ? ', deeper bottles' : '') + (c.hide ? ', hidden layers' : ''), tag:c.hide ? '?' : c.cap === 5 ? '5' : ''}; },
+  levelInfo(L){ const c = this.CFG.at(L); return {desc:`${c.n} colors` + (c.cap === 5 ? ', deeper bottles' : '') + (c.hide ? ', hidden layers' : '')}; },
   statKey(){ return 'bottles:' + this.variant; },
   mount(stage){
     this.stage = stage;
@@ -2082,10 +2076,10 @@ const bottles = {
   serialize(){ return {st:{...this.st, sel:-1}, undo:this.undoStack.slice(-40)}; },
   restore(d){ this.lvl = Levels.sel('bottles'); this.CAP = (this.CFG[this.variant] || this.CFG.easy).cap; this.st = d.st; this.st.sel = -1; this.undoStack = d.undo || []; this.started = true; this.over = false; this.busy = false; this.render(); },
   render(fresh){
-    const st = this.st, n = st.b.length, per = n <= 6 ? n : Math.ceil(n/2), rows = Math.ceil(n/per);
-    const W = this.stage.clientWidth - 46, H = this.stage.clientHeight - 52;
-    const tall = 3.1 + (this.CAP - 4)*.62;
-    const bw = Math.floor(Math.max(24, Math.min(W/(per + (per-1)*.45), (H/rows - 30)/(tall + .1), 70)));
+    const st = this.st, n = st.b.length, W = this.stage.clientWidth - 46, H = this.stage.clientHeight - 56, tall = 3.1 + (this.CAP - 4)*.62;
+    let bw = 0, per = n;
+    for(let rows=1;rows<=4;rows++){ const p = Math.ceil(n/rows), w = Math.min(W/(p + (p - 1)*.45), H/(rows*tall + (rows - 1)*.86), 76); if(w > bw + 2){ bw = w; per = p; } }
+    bw = Math.floor(Math.max(24, bw));
     const bh = Math.round(bw*tall), segH = (bh - bw*.55)/this.CAP;
     const r = this.root; r.innerHTML = '';
     r.style.setProperty('--bw', bw + 'px'); r.style.setProperty('--bh', bh + 'px'); r.style.setProperty('--seg', segH + 'px');
@@ -2100,8 +2094,8 @@ const bottles = {
       x.forEach((c, k)=>{
         if(k < hid){ segs += '<i class="seg hid">?</i>'; return; }
         const rv = fresh && fresh.rv && fresh.rv.i === i && k === fresh.rv.k;
-        if(rv){ segs += `<i class="seg rv" style="--c:${LIQ[c]};background:${LIQ[c]}">${symSVG(c, LIQ[c])}</i>`; return; }
-        const isNew = fresh && !fresh.quiet && fresh.j === i && k >= x.length - fresh.n; segs += `<i class="seg${isNew ? ' in' : ''}" style="--c:${LIQ[c]};background:${LIQ[c]};${isNew ? `animation-delay:${(k-(x.length-fresh.n))*70}ms` : ''}">${symSVG(c, LIQ[c])}</i>`; });
+        if(rv){ segs += `<i class="seg rv" style="--c:${liq(c)};background:${liq(c)}">${symSVG(c, LIQ[c])}</i>`; return; }
+        const isNew = fresh && !fresh.quiet && fresh.j === i && k >= x.length - fresh.n; segs += `<i class="seg${isNew ? ' in' : ''}" style="--c:${liq(c)};background:${liq(c)};${isNew ? `animation-delay:${(k-(x.length-fresh.n))*70}ms` : ''}">${symSVG(c, LIQ[c])}</i>`; });
       b.innerHTML = `<span class="glass"><span class="liq">${segs}</span></span>`;
       row.appendChild(b);
     });
@@ -2146,8 +2140,8 @@ const bottles = {
     src.animate([{transform:lift}, {transform:pose, offset:.32}, {transform:pose, offset:.72}, {transform:'none'}], {duration:720, easing:'ease-in-out'});
     setTimeout(()=>{
       const sl = src.querySelector('.liq'), tl = dst.querySelector('.liq');
-      for(let k=0;k<m;k++){ const seg = sl.lastElementChild; if(!seg) break; seg.remove(); const n = document.createElement('i'); n.className = 'seg in'; n.style.background = LIQ[col]; n.style.setProperty('--c', LIQ[col]); n.innerHTML = symSVG(col, LIQ[col]); n.style.animationDelay = (k*80) + 'ms'; tl.appendChild(n); }
-      const s = document.createElement('i'); s.className = 'pour-stream'; s.style.background = LIQ[col];
+      for(let k=0;k<m;k++){ const seg = sl.lastElementChild; if(!seg) break; seg.remove(); const n = document.createElement('i'); n.className = 'seg in'; n.style.background = liq(col); n.style.setProperty('--c', liq(col)); n.innerHTML = symSVG(col, LIQ[col]); n.style.animationDelay = (k*80) + 'ms'; tl.appendChild(n); }
+      const s = document.createElement('i'); s.className = 'pour-stream'; s.style.background = liq(col);
       s.style.left = (dr.left - rr.left + dr.width/2 - 3) + 'px'; s.style.top = (dr.top - rr.top - 14) + 'px'; s.style.height = (dr.height*.8) + 'px';
       this.root.appendChild(s); setTimeout(()=>s.remove(), 300);
     }, 250);
@@ -2169,7 +2163,8 @@ const bottles = {
   },
   addBottle(){
     if(this.over || this.busy || this.st.extra) return;
-    this.undoStack = []; this.st.b.push([]); if(this.st.hide) this.st.hide.push(0); this.st.extra = true; this.st.sel = -1;
+    /* earlier steps get the new bottle too, so undo keeps working */
+    this.undoStack = this.undoStack.map(x=>JSON.stringify(JSON.parse(x).concat([[]]))); this.st.b.push([]); if(this.st.hide) this.st.hide.push(0); this.st.extra = true; this.st.sel = -1;
     if(!this.started){ this.started = true; Shell.started(this); }
     this.render(); Shell.changed();
   },
@@ -2201,7 +2196,7 @@ const bottles = {
     else Shell.toast('No clear pour found. Try undo.');
   },
   key(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); this.undo(); } },
-  hud(){ return [['Moves', this.st ? this.st.moves : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ const b = this.st ? this.st.b : [], n = b.reduce((a, x)=>a + x.length, 0)/this.CAP; return [`${b.filter(x=>this.full(x)).length} of ${n}`, 'sorted']; },
   result(ms){ return {time:ms, moves:this.st.moves, lines:[['Time', fmt(ms)], ['Moves', this.st.moves]].concat(this.st.extra ? [['Extra bottle', 'Used']] : [])}; },
   homeBest(s){ return s.bestMoves != null ? `Fewest moves ${s.bestMoves}` : null; }
 };
@@ -2252,9 +2247,9 @@ function carSVG(ci, len, rot, symSize, hidden){
 
 const parking = {
   id:'parking', title:'Parking Jam', color:'#FFA08A', blurb:'Drive cars out, match three colors',
-  variants:[{id:'levels', label:'Levels'}, {id:'easy', label:'Easy'}, {id:'medium', label:'Medium'}, {id:'hard', label:'Hard'}, {id:'expert', label:'Expert'}, {id:'mystery', label:'Mystery'}, {id:'master', label:'Master'}], defaultVariant:'levels',
+  variants:[{id:'levels', label:'Levels'}], defaultVariant:'levels',
   SLOTS:7, started:false, over:false, variant:'easy', undoStack:[],
-  levelInfo(L){ const c = parkLevel(L); return {desc:`${c.N} cars on a ${c.C} \u00D7 ${c.R} lot` + (c.hide ? ', mystery cars' : ''), tag:c.hide ? '?' : ''}; },
+  levelInfo(L){ const c = parkLevel(L); return {desc:`${c.N} cars on a ${c.C} \u00D7 ${c.R} lot` + (c.hide ? ', mystery cars' : '')}; },
   statKey(){ return 'parking:' + this.variant; },
   mount(stage){
     this.stage = stage; this.carEls = new Map();
@@ -2510,7 +2505,7 @@ const parking = {
     else Shell.toast('No sure move found. Try undo.');
   },
   key(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); this.undo(); } },
-  hud(){ const st = this.st; return [['Cars', st ? st.cars.filter(c=>!c.gone).length : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ return [this.st ? this.st.cars.filter(c=>!c.gone).length : 0, 'cars left']; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)], ['Cars cleared', this.st.cars.length]]}; },
   homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
 };
@@ -2592,7 +2587,7 @@ const mjName = k=>k < 9 ? `${k + 1} of dots` : k < 18 ? `${k - 8} of bamboo` : k
   : k < 34 ? ['Red','Green','White'][k - 31] + ' dragon' : k < 38 ? ['Plum','Orchid','Chrysanthemum','Bamboo'][k - 34] + ' flower' : ['Spring','Summer','Autumn','Winter'][k - 38] + ' season';
 const mahjong = {
   id:'mahjong', title:'Mahjong', color:'#8FD9A8', blurb:'Match free tiles in pairs',
-  variants:[{id:'easy', label:'Pyramid'}, {id:'medium', label:'Fortress'}, {id:'hard', label:'Dragon'}, {id:'turtle', label:'Turtle'}], defaultVariant:'easy',
+  variants:[{id:'easy', label:'Easy'}, {id:'medium', label:'Medium'}, {id:'hard', label:'Hard'}, {id:'turtle', label:'Expert'}], defaultVariant:'easy',
   started:false, over:false, variant:'easy', undoStack:[],
   statKey(){ return 'mahjong:' + this.variant; },
   mount(stage){
@@ -2708,7 +2703,6 @@ const mahjong = {
     for(let i=0;i<k.length;i++) if(k[i] >= 0 && this.isFree(i, has)){ const g = MJ_GRP(k[i]); (by[g] = by[g] || []).push(i); }
     return Object.values(by).filter(a=>a.length >= 2);
   },
-  matches(){ return this.freePairs().reduce((a, g)=>a + g.length*(g.length - 1)/2, 0); },
   wobble(i){ const el = this.els[i]; el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); },
   tap(i){
     if(this.over) return;
@@ -2769,7 +2763,7 @@ const mahjong = {
   ]; },
   tool(id){ if(id === 'undo') this.undo(); else if(id === 'hint') this.hint(); else if(id === 'shuffle') this.shuffle(); },
   key(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); this.undo(); } else if(e.key.toLowerCase() === 'h') this.hint(); },
-  hud(){ const k = this.st ? this.st.k : []; return [['Tiles', k.filter(v=>v >= 0).length], ['Matches', this.st ? this.matches() : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ return [(this.st ? this.st.k : []).filter(v=>v >= 0).length, 'tiles left']; },
   result(ms){ return {time:ms, lines:[['Time', fmt(ms)], ['Shuffles', this.st.shuffles], ['Hints', this.st.hints || 0]]}; },
   homeBest(s){ return s.bestTime != null ? `Best time ${fmt(s.bestTime)}` : null; }
 };
@@ -2785,7 +2779,7 @@ const TP_COV = [], TP_X = [], TP_ROW = [];
 })();
 const tripeaks = {
   id:'tripeaks', title:'TriPeaks', color:'#F2C894', blurb:'Clear cards one rank up or down',
-  variants:[{id:'wrap', label:'Classic'}, {id:'nowrap', label:'No wrap'}], defaultVariant:'wrap',
+  variants:[{id:'wrap', label:'Easy'}, {id:'nowrap', label:'Hard'}], defaultVariant:'wrap',
   started:false, over:false, variant:'wrap', undoStack:[],
   statKey(){ return 'tripeaks:' + this.variant; },
   mount(stage){
@@ -2922,7 +2916,7 @@ const tripeaks = {
   tools(){ return [{id:'undo', label:'Undo', icon:'undo', disabled:!this.undoStack.length || this.over}, {id:'hint', label:'Hint', icon:'hint', disabled:this.over}]; },
   tool(id){ if(id === 'undo') this.undo(); else if(id === 'hint') this.hint(); },
   key(e){ if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); this.undo(); } else if(e.key === ' '){ e.preventDefault(); this.draw(); } },
-  hud(){ const st = this.st; return [['Score', num(st ? st.score : 0)], ['Streak', st ? st.streak : 0], ['Time', fmt(Clock.ms())]]; },
+  hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){ const st = this.st; return {time:ms, score:st.score, lines:[['Score', num(st.score)], ['Longest streak', st.best], ['Stock bonus', '+' + num(st.stock.length*50)], ['Time', fmt(ms)]]}; },
   homeBest(s){ return s.bestScore ? `Best score ${num(s.bestScore)}` : null; }
 };
@@ -2949,7 +2943,7 @@ const BK_SHAPES = (()=>{
 })();
 const blocks = {
   id:'blocks', title:'Block Puzzle', color:'#F59BD9', blurb:'Fill rows and columns to clear them',
-  variants:[{id:'classic', label:'8 × 8'}, {id:'big', label:'10 × 10'}], defaultVariant:'classic',
+  variants:[{id:'big', label:'Easy'}, {id:'classic', label:'Medium'}], defaultVariant:'classic',
   started:false, over:false, variant:'classic',
   statKey(){ return 'blocks:' + this.variant; },
   mount(stage){
@@ -3137,7 +3131,7 @@ const blocks = {
   },
   tools(){ return [{id:'hint', label:'Hint', icon:'hint', disabled:this.over}]; },
   tool(id){ if(id === 'hint') this.hint(); },
-  hud(){ const s = Stats.get(this.statKey()), sc = this.st ? this.st.score : 0; return [['Score', num(sc)], ['Best', num(Math.max(sc, s.bestScore || 0))]]; },
+  hud(){ return [num(this.st ? this.st.score : 0), 'score']; },
   result(ms){ return {time:ms, score:this.st.score}; },
   homeBest(s){ return s.bestScore ? `Best score ${num(s.bestScore)}` : null; }
 };
@@ -3147,23 +3141,22 @@ const HOW = {
   klondike:['Build the four foundations up from Ace to King, one suit each.', 'On the table, stack cards downward in alternating colors. Only a King can fill an empty column.', 'Tap the stock to turn cards. Tap a card to send it to its best spot, or drag it yourself.'],
   spider:['Build runs from King down to Ace in a single suit. A finished run leaves the table.', 'Any card can sit on a card one rank higher, but only same-suit runs move together.', 'Tap the stock to deal a new row. Every column needs at least one card first.'],
   freecell:['Move every card to the foundations, Ace to King by suit.', 'Stack downward in alternating colors. Each of the four free cells holds one card.', 'The more empty cells and columns you keep, the longer the run you can move at once.'],
-  tripeaks:['Clear the three peaks by playing cards one rank above or below the card on the waste pile.', 'Only uncovered cards can be played. If nothing fits, turn over a stock card.', 'Each card in a row scores more. Turning a stock card resets the streak.', 'In Classic, King and Ace connect. In No wrap they don’t.'],
+  tripeaks:['Clear the three peaks by playing cards one rank above or below the card on the waste pile.', 'Only uncovered cards can be played. If nothing fits, turn over a stock card.', 'Each card in a row scores more. Turning a stock card resets the streak.', 'On Easy, King and Ace connect. On Hard they don’t.'],
   mahjong:['Remove tiles in matching pairs until the board is empty.', 'A tile is free when nothing lies on top of it and its left or right side is open.', 'Stuck? Shuffle mixes the tiles that are left.'],
-  sudoku:['Fill the grid so every row, column and 3×3 box holds 1 to 9 exactly once.', 'Tap a square, then a number. Notes mode pencils in candidates, and Auto fills them all in.', 'A hint solves one square and adds 30 seconds to your time.'],
+  sudoku:['Fill the grid so every row, column and 3×3 box holds 1 to 9 exactly once.', 'Tap a square, then a number. Notes lets you pencil in several small numbers.', 'A hint solves one square and adds 30 seconds to your time.'],
   mines:['Uncover every square that has no mine. A number tells you how many mines touch it.', 'Long-press or right-click to plant a flag, or switch from Dig to Flag below the board.', 'Tap a number whose flags are all placed to open the squares around it.', 'Your first tap is always safe.'],
-  '2048':['Swipe to slide every tile. Two tiles with the same number merge into one.', 'Each move adds a new 2 or 4. Reach the goal tile: 256 on 3×3, 2048 on 4×4, 4096 on 5×5.', 'Keep going after the goal for a high score. The game ends when nothing can move.'],
+  '2048':['Swipe to slide every tile. Two tiles with the same number merge into one.', 'Each move adds a new 2 or 4. Reach the goal: 4096 on Easy, 2048 on Medium, 256 on the small Hard board.', 'Keep going after the goal for a high score. The game ends when nothing can move.'],
   blocks:['Drag the pieces onto the board. Full rows and columns clear.', 'Pieces can’t be rotated. Clearing several lines at once, or on back-to-back turns, scores extra.', 'The game ends when none of the pieces fits.'],
   bubble:['Drag to aim and release to shoot. Three or more touching bubbles of one color pop.', 'Bubbles left hanging fall for bonus points. Swap trades your bubble for the next one.', 'Clear the board to win. You lose if the bubbles cross the dashed line.'],
-  bottles:['Sort the liquid so every bottle holds a single color.', 'Tap a bottle, then another to pour. Liquid only goes onto the same color or into an empty bottle.', 'Add bottle gives you one extra empty bottle per game.', 'In Mystery, lower layers stay hidden until they reach the top.', 'In Levels, tap the level number to pick a level. Finish without hints, undo or an extra bottle for 3 stars.'],
-  parking:['Tap a car to drive it out of the lot. It only leaves if the way ahead is clear.', 'Cars wait in the pickup row. Three of the same color drive off together.', 'Empty the lot to win. You lose if the pickup row fills up.', 'In Levels, tap the level number to pick a level. Finish without hints or undo for 3 stars.']
+  bottles:['Sort the liquid so every bottle holds a single color.', 'Tap a bottle, then another to pour. Liquid only goes onto the same color or into an empty bottle.', 'Add bottle gives you one extra empty bottle per game.', 'In some levels, lower layers stay hidden until they reach the top.', 'Finish without hints, undo or an extra bottle for 3 stars. Tap Levels to play one again.'],
+  parking:['Tap a car to drive it out of the lot. It only leaves if the way ahead is clear.', 'Cars wait in the pickup row. Three of the same color drive off together.', 'Empty the lot to win. You lose if the pickup row fills up.', 'Finish without hints or undo for 3 stars. Tap Levels to play one again.']
 };
 GAMES.forEach(g=>{ g.how = HOW[g.id]; });
 
 /* ---------------- boot ---------------- */
 $('#toScores').onclick = ()=>go('scores');
 $('#toSettings').onclick = openSettings;
-$('#hud').addEventListener('click', e=>{ if(e.target.closest('.lvl')) Levels.open(); });
-$('#gmenu').onclick = openMenu;
+$('#help').onclick = ()=>current && Shell.help(current);
 $('#back').onclick = ()=>go('');
 $('#back2').onclick = ()=>go('');
 window.addEventListener('hashchange', route);
@@ -3181,7 +3174,6 @@ document.addEventListener('visibilitychange', ()=>{
 });
 window.addEventListener('pagehide', saveCurrent);
 artDefs();
-setInterval(()=>{ if(current && Clock.running) updateHud(); }, 500);
 route();
 Cloud.init();
 
