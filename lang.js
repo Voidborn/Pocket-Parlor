@@ -81,7 +81,7 @@ const DE = {
   'small bottle':'kleines Glas', 'lock':'Schloss', 'tag':'Schild', 'cloth':'Tuch', 'funnel':'Trichter', 'ice':'Eis',
   'Finish one more bottle, then the cloth comes off.':'Noch ein Glas fertig, dann kommt das Tuch weg.', 'Finish {n} more bottles, then the cloth comes off.':'Noch {n} Gläser fertig, dann kommt das Tuch weg.',
   'The ice melts after one more pour.':'Noch einmal umfüllen, dann ist das Eis weg.', 'The ice melts after {n} more pours.':'Noch {n}-mal umfüllen, dann ist das Eis weg.',
-  'covered':'zugedeckt', 'finished':'fertig', 'locked until {s} is finished':'verschlossen, bis {s} fertig ist', 'bottles to finish: {n}':'noch {n} Gläser fertig machen', 'frozen, pours to go: {n}':'eingefroren, noch {n}-mal umfüllen', 'only for {s}':'nur für {s}',
+  'covered':'zugedeckt', 'finished':'fertig', 'locked until {s} is finished':'verschlossen, bis {s} fertig ist', 'bottles to finish: {n}':'noch fertig zu machen: {n}', 'frozen, pours to go: {n}':'eingefroren, noch {n}-mal umfüllen', 'only for {s}':'nur für {s}',
   /* ==== end Color Sort ==== */
 
   /* ==== Parking Jam: chapters and mechanics ==== */

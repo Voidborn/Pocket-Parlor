@@ -552,7 +552,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .bt-x.cloth{width:calc(var(--bw)*1.4);top:calc(var(--bw)*-.2)}
 .bt-x.ice{width:calc(var(--bw)*1.26);top:calc(var(--bw)*-.2)}
 .bt-x .cnt{position:absolute;left:50%;top:50%;translate:-50% -50%;min-width:calc(var(--bw)*.7);padding:calc(var(--bw)*.05) calc(var(--bw)*.08) calc(var(--bw)*.08);border-radius:calc(var(--bw)*.35);background:#fff;color:#2B1E4A;box-shadow:0 0 0 2px #2B1E4A,0 3px 6px rgba(10,4,40,.35);font-weight:800;font-size:calc(var(--bw)*.58);line-height:1.05;text-align:center}
-.bt-x .cnt svg{display:block;margin:0 auto;width:calc(var(--bw)*.42);height:auto}
+.bt-x .cnt svg{display:block;margin:0 auto;width:calc(var(--bw)*.48);height:auto}
 .bt-x.ice .cnt{top:56%}
 /* the contents of a closed bottle stay readable, but step back */
 .bottle.shut .liq{opacity:.8}
