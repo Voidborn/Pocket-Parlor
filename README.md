@@ -22,11 +22,12 @@ With every release, raise `VERSION` in `sw.js`. Phones then offer the new versio
 
 | File | What it does |
 | --- | --- |
-| `index.html` | All games and scores. The 120 levels of Parking Jam are the table `PARK`: one short recipe with a seed per level |
+| `index.html` | All games and scores. The 120 levels each of Color Sort and Parking Jam are tables with one short recipe and a seed per level |
 | `style.css` | The look: rooms, boards, buttons, light and dark |
 | `art.js` | Drawn artwork: room colours, court cards, start-screen pictures, scenery |
 | `lang.js` | German texts, keyed by the English ones in the code |
 | `img/grain.png` | The felt texture |
+| `tools/` | Search programs that picked the levels, as working files. The app does not use them |
 | `sw.js` | Keeps the app on the device |
 
 Run it locally with `python3 -m http.server`.
