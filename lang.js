@@ -69,6 +69,19 @@ const DE = {
   /* chapters and new mechanics */
   'New: {m}':'Neu: {m}', 'New in this level':'Neu in diesem Level', 'hard level':'schweres Level', 'A red dot marks a hard level.':'Ein roter Punkt heißt: schweres Level.', 'You finished \u201C{c}\u201D.':'\u201E{c}\u201C ist geschafft.',
   /* ==== Color Sort: chapters and mechanics ==== */
+  'First Drops':'Erste Tropfen', 'Berry Garden':'Beerengarten', 'Old Pharmacy':'Alte Apotheke', 'The Cellar':'Im Keller', 'Paint Shop':'Malerwerkstatt', 'Linen Room':'Wäschekammer', 'Oil Mill':'Ölmühle', 'Ice Cave':'Eishöhle', 'Night Market':'Nachtmarkt', 'Glassworks':'Glashütte', 'Observatory':'Sternwarte', 'Grand Laboratory':'Großes Labor',
+  'Small bottle':'Kleines Glas', 'The small bottle holds two layers and has to be empty again at the end.':'In das kleine Glas passen zwei Schichten. Am Ende muss es wieder leer sein.',
+  'Hidden layers':'Verdeckte Schichten', 'You only see a layer once it is on top.':'Du siehst eine Schicht erst, wenn sie ganz oben ist.',
+  'Locked bottle':'Glas mit Schloss', 'The lock opens once you finish the color shown on it.':'Das Schloss geht auf, sobald du die Farbe darauf fertig hast.',
+  'Deeper bottles':'Höhere Gläser', 'Every bottle holds five layers instead of four.':'In jedes Glas passen fünf Schichten statt vier.',
+  'Tagged bottle':'Glas mit Schild', 'This bottle only takes the color on its tag.':'In dieses Glas darf nur die Farbe auf dem Schild.',
+  'Covered bottle':'Glas unterm Tuch', 'The cloth comes off once you finish as many bottles as the number shows.':'Das Tuch kommt weg, wenn du so viele Gläser fertig hast, wie die Zahl zeigt.',
+  'Funnel bottle':'Glas mit Trichter', 'You can pour into this bottle, but not out of it.':'In dieses Glas kannst du nur hineingießen, nichts wieder heraus.',
+  'Frozen bottle':'Glas im Eis', 'The ice melts after as many pours as the number shows.':'Das Eis schmilzt, wenn du so oft umgefüllt hast, wie die Zahl zeigt.',
+  'small bottle':'kleines Glas', 'lock':'Schloss', 'tag':'Schild', 'cloth':'Tuch', 'funnel':'Trichter', 'ice':'Eis',
+  'Finish one more bottle, then the cloth comes off.':'Noch ein Glas fertig, dann kommt das Tuch weg.', 'Finish {n} more bottles, then the cloth comes off.':'Noch {n} Gläser fertig, dann kommt das Tuch weg.',
+  'The ice melts after one more pour.':'Noch einmal umfüllen, dann ist das Eis weg.', 'The ice melts after {n} more pours.':'Noch {n}-mal umfüllen, dann ist das Eis weg.',
+  'covered':'zugedeckt', 'finished':'fertig', 'locked until {s} is finished':'verschlossen, bis {s} fertig ist', 'bottles to finish: {n}':'noch {n} Gläser fertig machen', 'frozen, pours to go: {n}':'eingefroren, noch {n}-mal umfüllen', 'only for {s}':'nur für {s}',
   /* ==== end Color Sort ==== */
 
   /* ==== Parking Jam: chapters and mechanics ==== */

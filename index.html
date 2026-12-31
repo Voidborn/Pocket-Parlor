@@ -2063,21 +2063,73 @@ const LIQ = ['#FF4FA8','#FFD600','#00B86B','#1476FF','#B14DFF','#FF8000','#8F4A1
 /* on screens that can show more (all recent phones) the same colors get the full Display P3 strength */
 const P3 = !!(window.CSS && CSS.supports('color', 'color(display-p3 1 0 0)') && matchMedia('(color-gamut: p3)').matches);
 const liq = i=>P3 ? `color(display-p3 ${[1, 3, 5].map(k=>(parseInt(LIQ[i].slice(k, k + 2), 16)/255).toFixed(3)).join(' ')})` : LIQ[i];
+/* The levels, one entry each: colors . filled bottles . empty bottles . extra bottles over which the free space is spread . mechanics . seed
+   Mechanics: h hidden layers, d deeper bottles, s small bottle, l locked (L: locked and empty), o bottle with a color tag, c covered, f funnel, i frozen.
+   A search tried about 1200 seeds per entry and kept one that is solvable without the extra bottle and as hard as planned. After the 120 designed
+   levels come 40 more, which then repeat with other colors and in another order. */
+const BT_LEVELS = '3.3.2.0..7 4.4.2.0..14 3.5.2.0..21 5.5.2.0..35 4.4.1.0..264 4.4.1.0.s.312 5.5.2.0..161 3.6.1.0..412 5.5.1.0.s.82 6.6.2.0..269 4.6.2.0..457 5.5.0.1..317 4.4.2.0.h.91 6.6.1.0.s.603 5.5.2.0.h.1218 6.6.0.2..391 7.7.2.0..485 4.6.1.0.hs.361 6.6.2.0.h.633 7.7.1.0.s.704 4.4.2.0.l.305 5.7.2.0..420 5.5.2.0.l.859 7.7.0.2..230 7.7.2.0.h.543 6.6.1.0.sL.1189 4.8.2.0.l.788 8.8.1.0.ss.434 6.6.2.0.ll.1269 8.8.2.0.l.389 4.4.2.0.d.397 7.7.2.0..368 5.5.2.0.d.602 6.6.2.0.dl.254 5.5.1.0.s.693 6.6.0.2.d.477 7.7.1.0.hss.329 3.7.1.0.d.673 7.7.2.0.dh.901 8.8.2.0.dl.332 5.5.1.0.o.642 8.8.2.0..350 6.6.1.0.ho.716 7.7.0.0.oos.721 9.9.1.0.oo.388 6.6.1.1.l.872 5.10.2.0..1178 7.7.1.0.do.724 8.8.1.0.hos.459 9.9.1.0.los.430 5.5.2.0.c.455 8.8.0.2..1396 6.6.2.0.c.973 7.7.1.0.co.1210 4.7.1.0.hs.1136 7.7.2.0.cl.847 9.9.2.0..504 6.6.2.0.dc.1528 8.8.1.0.cos.444 9.9.2.0.cl.1311 5.5.1.0.f.542 7.7.2.0.l.449 6.6.1.0.f.912 9.9.1.0.ff.958 6.6.0.2.h.585 8.8.1.0.of.892 7.7.1.0.df.556 5.9.1.0.s.690 8.8.1.0.clf.1267 10.10.1.0.fs.515 5.5.2.0.i.1344 9.9.1.0.ss.1243 6.6.2.0.i.672 7.7.1.0.io.1176 8.8.2.0.h.1309 7.7.1.0.if.778 4.8.1.0.c.1403 7.7.2.0.di.1358 8.8.2.0.il.644 10.10.1.0.ios.913 6.8.2.0..830 8.8.1.0.hos.912 9.9.0.3..1511 7.7.1.0.csL.945 5.5.1.0.df.1557 10.10.1.0.of.1024 8.8.2.0.ci.1380 6.6.1.0.hls.1437 9.9.1.1.o.988 10.10.2.0.il.823 5.7.1.0.s.1382 9.9.1.0.lf.705 7.7.0.2.d.1041 8.8.0.0.ofs.736 6.6.2.0.dhc.721 10.10.1.0.oss.1102 4.7.2.0.dil.984 8.8.1.0.icf.703 9.9.1.0.dos.1015 11.11.2.0.c.1097 7.7.1.0.oo.1000 9.9.2.0.i.1165 8.8.1.0.hof.1842 6.10.1.0.s.1732 8.8.0.3.d.842 9.9.1.0.cls.1898 7.7.1.0.dhf.1113 10.10.1.1.f.1629 9.9.1.0.losL.1098 12.12.1.0.o.1192 6.6.1.0.sf.1829 10.10.2.0.l.955 8.8.1.0.dhos.1098 10.10.0.0.ofs.860 5.9.1.0.cls.1052 9.9.1.1.ho.1194 9.9.1.0.iclf.1167 8.8.2.0.dil.1472 10.10.1.0.cof.956 11.11.1.0.clo.1289 8.8.1.0.oo.1022 9.9.2.0.l.1288 7.7.0.2.dl.1273 8.8.1.0.hfs.2000 5.10.1.0.l.1726 9.9.1.0.iof.1297 10.10.1.0.oL.1624 7.7.2.0.dhi.1077 11.11.1.0.os.1136 10.10.2.0.cl.996 6.9.2.0.i.1472 10.10.0.3..1852 8.8.1.0.dcf.1501 9.9.1.0.hoo.1199 7.7.1.0.llss.1254 10.10.1.0.f.1048 4.9.1.0.cs.1066 8.8.2.0.dci.1013 9.9.0.0.ofs.1433 12.12.2.0..1054 7.7.1.0.fs.2054 9.9.2.0.cl.2128 8.8.0.3.l.2019 10.10.1.0.hoo.1155 6.8.1.0.dos.1620 9.9.1.0.lloo.1199 5.9.1.0.is.1090 10.10.1.0.cif.1243 8.8.2.0.dll.1378 10.10.1.0.lf.1169 6.9.2.0.c.1438 9.9.1.1.l.1851 8.8.1.0.df.1175 10.10.1.0.hss.1477 8.8.1.0.cilo.2067 11.11.1.0.oo.1865 5.8.2.0.dhl.1235 9.9.1.0.cosL.1208 9.9.2.0.dl.1856 11.11.1.0.ilo.1675'.split(' ');
+const BT_MODS = {s:'small', h:'hide', l:'lock', L:'lock', d:'deep', o:'only', c:'cloth', f:'funnel', i:'ice'};
+/* ---- how the mechanics look: w and h are the size of the bottle in px ---- */
+const btSym = (c, x, y, s)=>`<path d="${SYM[c]}" transform="translate(${x} ${y}) scale(${s/20})" fill="${shade(LIQ[c])}" fill-rule="evenodd"/>`;
+const btLock = c=>`<svg viewBox="0 0 56 53" aria-hidden="true"><rect x="2" y="20" width="52" height="10" rx="4.500" fill="#8E93B5" stroke="#241A45" stroke-width="2"/><rect x="5" y="22" width="46" height="3" rx="1.500" fill="#fff" opacity=".55"/><g class="shk" fill="none" stroke-linecap="round"><path d="M18.500 27v-9.500a9.500 9.500 0 0 1 19 0V27" stroke="#241A45" stroke-width="8.500"/><path d="M18.500 27v-9.500a9.500 9.500 0 0 1 19 0V27" stroke="#D8DCF0" stroke-width="4.500"/></g><rect x="11" y="24" width="34" height="27" rx="8" fill="${LIQ[c]}" stroke="#241A45" stroke-width="2.500"/><rect x="14.500" y="26.500" width="27" height="6" rx="3" fill="#fff" opacity=".45"/>${btSym(c, 18, 28, 20)}</svg>`;
+const btTag = c=>`<svg viewBox="0 0 40 50" aria-hidden="true"><path d="M20 13C14 9 9 5 8 1M20 13c6-4 11-8 12-12" fill="none" stroke="#FFF4DC" stroke-width="2.500" stroke-linecap="round"/><path d="M14 8h12l10 9v25a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V17z" fill="${LIQ[c]}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="13.500" r="2.800" fill="#241A45"/>${btSym(c, 8, 20, 24)}</svg>`;
+const btFunnel = ()=>`<svg viewBox="0 0 56 42" aria-hidden="true"><path d="M3 6h50L36.500 21v17a2.500 2.500 0 0 1-2.500 2.500H22a2.500 2.500 0 0 1-2.500-2.500V21z" fill="#A9B4DC" stroke="#241A45" stroke-width="2.500" stroke-linejoin="round"/><path d="M8 9h9l8 11v18h-3V21z" fill="#fff" opacity=".6"/><ellipse cx="28" cy="6" rx="25" ry="4.500" fill="#5D6796" stroke="#241A45" stroke-width="2.500"/><path d="M28 12v10M23.500 18.500 28 23l4.500-4.500" fill="none" stroke="#241A45" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/* a tea towel over the bottle */
+const btCloth = (w, h)=>{
+  const o = w*.2, W = w + 2*o, H = h + w*.18, x = f=>(W*f).toFixed(1), y = f=>(H*f).toFixed(1);
+  const hem = (f, d, i = 0)=>`C${x(.93 - i)} ${y(f + d)} ${x(.84)} ${y(f + d)} ${x(.76)} ${y(f)}S${x(.58)} ${y(f - d)} ${x(.5)} ${y(f)}S${x(.32)} ${y(f + d)} ${x(.24)} ${y(f)}S${x(.07 + i)} ${y(f - d)} ${x(.01 + i)} ${y(f)}`;
+  const body = `M${x(.99)} ${y(.95)}${hem(.95, .03)}C${x(.03)} ${y(.62)} ${x(.07)} ${y(.3)} ${x(.07)} ${y(.08)}Q${x(.08)} 1.500 ${x(.2)} 1.500H${x(.8)}Q${x(.92)} 1.500 ${x(.93)} ${y(.08)}C${x(.93)} ${y(.3)} ${x(.97)} ${y(.62)} ${x(.99)} ${y(.95)}z`;
+  const line = (d, c, sw, more = '')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${(w*sw).toFixed(1)}" ${more}/>`;
+  return `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" aria-hidden="true"><path d="${body}" fill="#FFF3DC"/>${line(`M${x(.965)} ${y(.75)}${hem(.75, .026, .02)}`, '#E0455E', .1)}${line(`M${x(.975)} ${y(.83)}${hem(.83, .026, .015)}`, '#E0455E', .045)}${line(`M${x(.27)} ${y(.1)}C${x(.25)} ${y(.35)} ${x(.24)} ${y(.65)} ${x(.24)} ${y(.95)}M${x(.73)} ${y(.1)}C${x(.75)} ${y(.35)} ${x(.76)} ${y(.65)} ${x(.76)} ${y(.95)}`, '#C9A271', .05, 'stroke-linecap="round" opacity=".6"')}<path d="${body}" fill="none" stroke="#7A4A2A" stroke-width="2" stroke-linejoin="round"/></svg>`;
+};
+const btIce = (w, h)=>{
+  const o = w*.13, W = w + 2*o, H = h + w*.22, r = n=>n.toFixed(1);
+  return `<svg viewBox="0 0 ${r(W)} ${r(H)}" aria-hidden="true"><path d="M${r(W*.1)} ${r(W*.12)}H${r(W*.9)}L${r(W - 1)} ${r(H*.3)} ${r(W*.96)} ${r(H*.7)} ${r(W - 1)} ${r(H - W*.1)} ${r(W*.88)} ${r(H - 1)}H${r(W*.12)}L1 ${r(H - W*.1)} ${r(W*.05)} ${r(H*.62)} 1 ${r(H*.26)}z" fill="#BFEBFF" fill-opacity=".3" stroke="#F2FCFF" stroke-width="2.500" stroke-linejoin="round"/>
+    <path d="M${r(W*.2)} ${r(H*.3)}L${r(W*.42)} ${r(H*.17)}M${r(W*.16)} ${r(H*.42)}L${r(W*.56)} ${r(H*.19)}M${r(W*.5)} ${r(H*.88)}L${r(W*.84)} ${r(H*.68)}M${r(W*.68)} ${r(H*.89)}L${r(W*.86)} ${r(H*.79)}" stroke="#fff" stroke-width="${r(w*.07)}" stroke-linecap="round" opacity=".7"/>
+    <path d="M${r(W*.02)} ${r(W*.2)}C${r(W*.02)} ${r(W*.04)} ${r(W*.2)} 1 ${r(W*.5)} 1S${r(W*.98)} ${r(W*.04)} ${r(W*.98)} ${r(W*.2)}C${r(W*.98)} ${r(W*.36)} ${r(W*.84)} ${r(W*.34)} ${r(W*.82)} ${r(W*.24)}C${r(W*.8)} ${r(W*.5)} ${r(W*.62)} ${r(W*.5)} ${r(W*.6)} ${r(W*.26)}C${r(W*.56)} ${r(W*.38)} ${r(W*.42)} ${r(W*.38)} ${r(W*.4)} ${r(W*.26)}C${r(W*.38)} ${r(W*.6)} ${r(W*.2)} ${r(W*.6)} ${r(W*.18)} ${r(W*.26)}C${r(W*.14)} ${r(W*.36)} ${r(W*.02)} ${r(W*.34)} ${r(W*.02)} ${r(W*.2)}z" fill="#fff" stroke="#8CC9EC" stroke-width="1.500"/></svg>`;
+};
+/* what a number on a bottle counts: finished bottles or pours */
+const btCount = (n, k)=>`<b class="cnt">${n}<svg viewBox="0 0 20 20" aria-hidden="true">${k === 'cloth' ? '<path d="M5.500 6h9v8a4.500 4.500 0 0 1-9 0z" fill="#E0455E" stroke="#2B1E4A" stroke-width="1.500"/><path d="M4 5.500h12" stroke="#2B1E4A" stroke-width="2.200" stroke-linecap="round"/><rect x="7" y="0" width="6" height="4.500" rx="1.200" fill="#B87A45"/>' : '<path d="M10 1.500c3.500 5 5.500 7.500 5.500 11a5.500 5.500 0 0 1-11 0c0-3.500 2-6 5.500-11z" fill="#1476FF"/>'}</svg></b>`;
+/* a small still of a bottle for the cards; x: layers from the bottom */
+const btPic = (x, extra, top = 14)=>`<svg viewBox="0 0 66 70" aria-hidden="true"><clipPath id="btp"><path d="M20 ${top}h26v${55 - top}a13 13 0 0 1-26 0z"/></clipPath><path d="M20 ${top}h26v${55 - top}a13 13 0 0 1-26 0z" fill="#fff" fill-opacity=".2"/><g clip-path="url(#btp)">${x.map((c, k)=>{ const y = 58 - k*10.5; return `<rect x="20" y="${y}" width="26" height="${k ? 10.7 : 12}" fill="${c < 0 ? '#5C5784' : LIQ[c]}"/>${c < 0 ? `<text x="33" y="${y + 9}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="10" fill="#fff">?</text>` : `<g opacity=".7">${btSym(c, 29, y + 1.5, 8)}</g>`}`; }).join('')}</g><path d="M20 ${top}h26v${55 - top}a13 13 0 0 1-26 0z" fill="none" stroke="#fff" stroke-width="2"/><rect x="17" y="${top - 3}" width="32" height="5" rx="2.500" fill="#E6E8FA"/>${extra || ''}</svg>`;
+const btPut = (svg, x, y, w, h)=>svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+const btNum = (n, x, y)=>`<rect x="${x - 9}" y="${y - 10}" width="18" height="20" rx="9" fill="#fff" stroke="#2B1E4A" stroke-width="1.500"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="14" fill="#2B1E4A">${n}</text>`;
 const bottles = {
   id:'bottles', title:'Color Sort', color:'#C9E86B', blurb:'Pour until each bottle is one color',
   variants:[{id:'levels', label:'Levels'}], defaultVariant:'levels',
-  /* n: colors, cap: how much a bottle holds, hide: only the top layer shows until it is uncovered */
-  CFG:{easy:{n:5, cap:4}, medium:{n:8, cap:4}, hard:{n:11, cap:4}, expert:{n:12, cap:4}, deep:{n:10, cap:5}, mystery:{n:9, cap:4, hide:true},
-    /* levels: colors grow from 3 to 12 over the first 50. Every 5th level from 10 on hides its lower layers, every 7th from 21 on
-       has deeper bottles. The last ten mix both. */
-    get levels(){ return this.at(Levels.sel('bottles')); },
-    at(L){
-      const end = L > 50, cap = L > 20 && L % 7 === 0 || end && L % 3 === 0 ? 5 : 4, hide = L >= 10 && L % 5 === 0 || end && L % 2 === 0;
-      return {n:Math.min(cap === 5 ? (end ? 11 : 10) : 12, 3 + Math.floor(9*Math.pow(Math.min(1, (L - 1)/49), .62) + .02)), cap, hide};
-    }},
-  levelSeed(L){ return 7919*L + 4242; },
-  CAP:4, started:false, over:false, variant:'easy', undoStack:[],
-  levelInfo(L){ const c = this.CFG.at(L); return {desc:[say('{n} colors', {n:c.n}), c.cap === 5 && say('deeper bottles'), c.hide && say('hidden layers')].filter(Boolean).join(', ')}; },
+  chapters:[
+    {name:'First Drops', r1:'#3B2E94', r2:'#170E45', g:'#5E4BD0'}, {name:'Berry Garden', r1:'#7A2350', r2:'#340C2C', g:'#A83C70'},
+    {name:'Old Pharmacy', r1:'#1C5F58', r2:'#08302F', g:'#2C8175'}, {name:'The Cellar', r1:'#6A3A24', r2:'#2C140D', g:'#96582F'},
+    {name:'Paint Shop', r1:'#1F4C96', r2:'#0D2050', g:'#3A74C8'}, {name:'Linen Room', r1:'#5A4A7C', r2:'#261B40', g:'#7C69A6'},
+    {name:'Oil Mill', r1:'#4F5A1E', r2:'#20280B', g:'#6C7A2C'}, {name:'Ice Cave', r1:'#17607F', r2:'#072C42', g:'#26809F'},
+    {name:'Night Market', r1:'#43206F', r2:'#170A33', g:'#7A3AA0'}, {name:'Glassworks', r1:'#8A2F22', r2:'#3A0F12', g:'#B24D2D'},
+    {name:'Observatory', r1:'#1B2560', r2:'#080C2B', g:'#3B4AA0'}, {name:'Grand Laboratory', r1:'#1F6B3F', r2:'#08301F', g:'#2F8553'}],
+  /* in the order they first appear */
+  mechs:{
+    small:{name:'Small bottle', text:'The small bottle holds two layers and has to be empty again at the end.', art:()=>btPic([5, 0], '', 36).replace('0 0 66 70', '12 28 42 44')},
+    hide:{name:'Hidden layers', text:'You only see a layer once it is on top.', art:()=>btPic([-1, -1, -1, 2])},
+    lock:{name:'Locked bottle', text:'The lock opens once you finish the color shown on it.', art:()=>btPic([3, 5, 3, 0], btPut(btLock(1), 13, -2, 40, 38))},
+    deep:{name:'Deeper bottles', text:'Every bottle holds five layers instead of four.', art:()=>btPic([4, 1, 2, 9, 3], '', 5)},
+    only:{name:'Tagged bottle', text:'This bottle only takes the color on its tag.', art:()=>btPic([0], btPut(btTag(0), 20, 12, 26, 33))},
+    cloth:{name:'Covered bottle', text:'The cloth comes off once you finish as many bottles as the number shows.', art:()=>btPic([], btPut(btCloth(28, 58), 14, 8, 38, 62) + btNum(2, 33, 34))},
+    funnel:{name:'Funnel bottle', text:'You can pour into this bottle, but not out of it.', art:()=>btPic([10, 10], btPut(btFunnel(), 14, 0, 38, 28.5), 16)},
+    ice:{name:'Frozen bottle', text:'The ice melts after as many pours as the number shows.', art:()=>btPic([5, 1, 5, 3], btPut(btIce(28, 56), 15, 7, 36, 62) + btNum(5, 33, 42))}
+  },
+  /* the rules, plus a line for every mechanic in the level being played */
+  get how(){ const R = this.rules; return R.slice(0, 2).concat(this.onBoard().map(k=>this.mechs[k].text), R.slice(2)); },
+  set how(v){ this.rules = v; },
+  onBoard(){ const st = this.st || {b:[]}; return Object.keys(this.mechs).filter(k=>k === 'hide' ? st.hide : k === 'deep' ? this.CAP > 4 : (st.m || []).some(m=>m && m.k === k)); },
+  row(L){
+    const T = BT_LEVELS, i = L <= T.length ? L : 121 + (L - 121) % (T.length - 120), [n, k, e, g, mods, seed] = T[i - 1].split('.');
+    return {n:+n, k:+k, e:+e, g:+g, mods, seed:+seed, cap:mods.includes('d') ? 5 : 4};
+  },
+  levelSeed(L){ return this.row(L).seed; },
+  levelInfo(L){
+    const c = this.row(L), has = Object.keys(this.mechs).filter(k=>[...c.mods].some(x=>BT_MODS[x] === k));
+    const short = {small:'small bottle', hide:'hidden layers', lock:'lock', deep:'deeper bottles', only:'tag', cloth:'cloth', funnel:'funnel', ice:'ice'};
+    return {desc:[say('{n} colors', {n:c.n})].concat(has.map(k=>say(short[k]))).join(', '), has, hard:L % 10 === 0};
+  },
+  CAP:4, started:false, over:false, variant:'levels', undoStack:[],
   statKey(){ return 'bottles:' + this.variant; },
   mount(stage){
     this.stage = stage;
@@ -2086,112 +2138,196 @@ const bottles = {
   },
   unmount(){ this.root.remove(); },
   resize(){ if(this.st) this.render(); },
-  amt(b, i, j){
-    const s = b[i], t = b[j]; if(i === j || !s.length || t.length >= this.CAP) return 0;
-    const c = s[s.length-1]; if(t.length && t[t.length-1] !== c) return 0;
+  /* ---- the rules. st.m[i] says what is special about bottle i and never changes during a level; whether it is open
+     follows from the finished bottles and the number of pours, so undo needs nothing extra ---- */
+  kind(i){ const m = this.st.m && this.st.m[i]; return m ? m.k : ''; },
+  capOf(i){ return this.kind(i) === 'small' ? 2 : this.CAP; },
+  /* 0: open. Otherwise what is still missing: finished bottles under a cloth, pours in the ice */
+  shut(b, p){
+    if(!this.st.m) return [];
+    const done = b.filter(x=>this.full(x)).map(x=>x[0]);
+    return this.st.m.map(m=>!m ? 0 : m.k === 'lock' ? +!done.includes(m.c) : m.k === 'cloth' ? Math.max(0, m.n - done.length) : m.k === 'ice' ? Math.max(0, m.n - (p || 0)) : 0);
+  },
+  amt(b, i, j, sh = this.shut(b, this.st.p)){
+    const s = b[i], t = b[j], cap = this.capOf(j); if(i === j || !s.length || t.length >= cap || sh[i] || sh[j] || this.kind(i) === 'funnel') return 0;
+    const c = s[s.length-1]; if(t.length && t[t.length-1] !== c || this.kind(j) === 'only' && this.st.m[j].c !== c) return 0;
     let n = 0; for(let k=s.length-1;k>=0 && s[k] === c;k--) n++;
-    return Math.min(n, this.CAP - t.length);
+    return Math.min(n, cap - t.length);
   },
   full(x){ return x.length === this.CAP && x.every(y=>y === x[0]); },
   solved(b){ return b.every(x=>!x.length || this.full(x)); },
-  gen(n){
+  poured(b, i, j, n){ const r = b.slice(), at = b[i].length - n; r[i] = b[i].slice(0, at); r[j] = b[j].concat(b[i].slice(at)); return r; },
+  gen({n, k, e, g, mods, cap}){
+    this.CAP = cap;
     for(;;){
-      const cols = shuffle([...Array(LIQ.length).keys()]).slice(0, n), segs = [];
-      cols.forEach(c=>{ for(let k=0;k<this.CAP;k++) segs.push(c); }); shuffle(segs);
-      const b = []; for(let i=0;i<n;i++) b.push(segs.slice(i*this.CAP, (i+1)*this.CAP));
-      if(b.some(x=>x.every(y=>y === x[0]))) continue;
-      b.push([], []); return b;
+      const cols = shuffle([...Array(LIQ.length).keys()]).slice(0, n), segs = [], b = [], N = k + g, m = Array(N).fill(null), used = [];
+      for(let u=0;u<k;u++) for(let q=0;q<cap;q++) segs.push(cols[u % n]);
+      shuffle(segs); const each = segs.length/N|0, more = segs.length % N;
+      for(let i=0;i<N;i++) b.push(segs.splice(0, i < more ? each + 1 : each));
+      if(b.some(x=>this.full(x))) continue;
+      let ok = true;
+      const color = x=>{ const o = cols.filter(c=>!used.includes(c) && !x.includes(c)); if(!o.length){ ok = false; return 0; } const c = o[Math.random()*o.length|0]; used.push(c); return c; };
+      for(const t of mods) if(ok && 'lci'.includes(t)){
+        let x; do x = Math.random()*N|0; while(m[x]);
+        m[x] = t === 'l' ? {k:'lock', c:color(b[x])} : t === 'c' ? {k:'cloth', n:1 + (Math.random()*Math.min(3, (k + 2)/3|0)|0)} : {k:'ice', n:4 + (Math.random()*7|0)};
+      }
+      for(let i=0;i<e;i++){ b.push([]); m.push(null); }
+      for(const t of mods) if(ok && 'sofL'.includes(t)){ m.push(t === 's' ? {k:'small'} : t === 'f' ? {k:'funnel'} : {k:t === 'o' ? 'only' : 'lock', c:color([])}); b.push([]); }
+      if(ok) return {b, m:m.some(Boolean) ? m : null};
     }
   },
-  solvable(start){ return !!this.solve(start); },
-  solve(start, wantMove){
-    const seen = new Set(); let budget = 25000, path = [];
-    const key = b=>b.map(x=>x.join(',')).sort().join('|');
-    const dfs = b=>{
-      if(this.solved(b)) return true;
-      if(--budget < 0) return false;
-      const k = key(b); if(seen.has(k)) return false; seen.add(k);
-      for(let i=0;i<b.length;i++){
-        if(this.full(b[i])) continue;
-        const mono = b[i].every(y=>y === b[i][0]);
-        for(let j=0;j<b.length;j++){
-          const m = this.amt(b, i, j); if(!m) continue;
-          if(!b[j].length && mono) continue;
-          const nb = b.map(x=>x.slice()); for(let q=0;q<m;q++) nb[j].push(nb[i].pop());
-          path.push([i, j]); if(dfs(nb)) return true; path.pop();
-        }
+  /* every pour that can matter. Moving a single color into another empty bottle changes nothing, except that it lets time pass for the ice */
+  pours(b, p, wait){
+    const sh = this.shut(b, p), out = [], plain = b.map((x, i)=>!['small', 'only', 'funnel'].includes(this.kind(i))), ice = wait && sh.some((x, i)=>x && this.kind(i) === 'ice');
+    for(let i=0;i<b.length;i++){
+      if(!b[i].length || this.full(b[i])) continue;
+      const still = plain[i] && !ice && b[i].every(y=>y === b[i][0]); let empty = false;
+      for(let j=0;j<b.length;j++){
+        const n = this.amt(b, i, j, sh); if(!n) continue;
+        if(!b[j].length && plain[j]){ if(still || empty) continue; empty = true; }
+        out.push([i, j, n]);
       }
-      return false;
-    };
-    const ok = dfs(start.map(x=>x.slice()));
-    return ok ? (wantMove === 'path' ? path.slice() : wantMove ? path[0] || null : true) : (budget < 0 ? undefined : null);
+    }
+    return out;
+  },
+  /* positions that differ only in the order of equal bottles are the same */
+  same(b, p){
+    const sh = this.shut(b, p);
+    return b.map((x, i)=>{ const m = this.st.m && this.st.m[i]; return (!m || this.full(x) ? '' : m.k === 'only' || sh[i] ? m.k + (m.k === 'lock' || m.k === 'only' ? m.c : sh[i]) : m.k === 'small' || m.k === 'funnel' ? m.k : '') + ':' + x; }).sort().join('|');
+  },
+  /* A short solution as a list of [from, to]. null: proven that there is none. undefined: none found.
+     Looks at all positions one pour further each round and keeps the tidiest ones. */
+  solve(b0, p0 = 0){
+    for(const W of [25, 150, 700]){
+      let round = [{b:b0, p:p0}], cut = false; const seen = new Set([this.same(b0, p0)]);
+      if(this.solved(b0)) return [];
+      while(round.length){
+        const next = [];
+        for(const s of round) for(const [i, j, n] of this.pours(s.b, s.p, W > 25)){
+          const b = this.poured(s.b, i, j, n), p = s.p + 1, t = {b, p, up:s, mv:[i, j]};
+          if(this.solved(b)){ const path = []; for(let x=t;x.up;x=x.up) path.unshift(x.mv); return path; }
+          const k = this.same(b, p); if(seen.has(k)) continue; seen.add(k);
+          let h = 0; for(const x of b){ if(!x.length) h -= 2; else if(this.full(x)) h--; else { if(x.length < this.CAP) h += 4; for(let q=1;q<x.length;q++) if(x[q] !== x[q-1]) h += 4; } }
+          for(const x of this.shut(b, p)) if(x) h += 4;
+          t.h = h; next.push(t);
+        }
+        if(next.length > W){ next.forEach((t, i)=>{ t.o = i; }); next.sort((x, y)=>x.h - y.h || x.o - y.o); next.length = W; cut = true; }
+        round = next;
+      }
+      if(!cut && W > 25) return null;
+    }
+    return undefined;
   },
   newGame(v){
-    this.variant = v; const cfg = this.CFG[v]; this.CAP = cfg.cap; this.lvl = Levels.sel('bottles'); let b;
-    for(let t=0;t<12;t++){ b = this.gen(cfg.n); if(this.solve(b) === true) break; }
-    this.st = {b, moves:0, extra:false, sel:-1, hide:cfg.hide ? b.map(x=>Math.max(0, x.length - 1)) : null};
-    this.undoStack = []; this.started = false; this.over = false; this.busy = false; this.render();
+    this.variant = v; this.lvl = Levels.sel('bottles'); const L = this.lvl, c = this.row(L); let {b, m} = this.gen(c);
+    /* past the end of the list: a known level in other colors and another order */
+    if(L > BT_LEVELS.length) seeded(L, ()=>{
+      const to = shuffle([...Array(LIQ.length).keys()]), at = shuffle([...Array(c.k + c.g).keys()]), move = a=>a.map((x, i)=>i < at.length ? a[at[i]] : x);
+      b = move(b.map(x=>x.map(y=>to[y]))); if(m) m = move(m.map(x=>x && x.c != null ? {...x, c:to[x.c]} : x));
+    });
+    this.st = {b, m, cap:c.cap, p:0, moves:0, extra:false, sel:-1, hide:c.mods.includes('h') ? b.map(x=>Math.max(0, x.length - 1)) : null, seen:{}};
+    this.undoStack = []; this.started = false; this.over = false; this.busy = false; this.plan = null; this.render();
   },
   serialize(){ return {st:{...this.st, sel:-1}, undo:this.undoStack.slice(-40)}; },
-  restore(d){ this.lvl = Levels.sel('bottles'); this.CAP = (this.CFG[this.variant] || this.CFG.easy).cap; this.st = d.st; this.st.sel = -1; this.undoStack = d.undo || []; this.started = true; this.over = false; this.busy = false; this.render(); },
+  restore(d){
+    this.lvl = Levels.sel('bottles'); const st = this.st = d.st;
+    /* games saved before there were mechanics: every color filled exactly one bottle, so count one to get the height */
+    if(!st.cap){ const all = st.b.flat(); st.cap = all.filter(c=>c === all[0]).length || 4; }
+    st.p = st.p || 0; st.seen = st.seen || {}; st.sel = -1; this.CAP = st.cap;
+    this.undoStack = d.undo || []; this.started = true; this.over = false; this.busy = false; this.plan = null; this.render();
+  },
+  label(i, x, sh){
+    const st = this.st, m = st.m && st.m[i], hid = st.hide ? st.hide[i] || 0 : 0;
+    let v = m && m.k === 'cloth' && sh && !st.seen[i] ? say('covered') : x.length ? say('{v} from the top', {v:x.map((c, k)=>say(k < hid ? 'hidden' : SYM_NAME[c])).reverse().join(', ')}) : say('empty');
+    if(this.full(x)) v += ', ' + say('finished');
+    else if(m){
+      const s = m.c != null ? say(SYM_NAME[m.c]) : '';
+      if(m.k === 'lock' && sh) v += ', ' + say('locked until {s} is finished', {s});
+      else if(m.k === 'cloth' && sh) v += ', ' + say('bottles to finish: {n}', {n:sh});
+      else if(m.k === 'ice' && sh) v += ', ' + say('frozen, pours to go: {n}', {n:sh});
+      else if(m.k === 'only') v += ', ' + say('only for {s}', {s});
+      else if(m.k === 'small') v += ', ' + say('small bottle');
+      else if(m.k === 'funnel') v += ', ' + say('funnel');
+    }
+    return say('Bottle {n}: {v}', {n:i + 1, v});
+  },
   render(fresh){
-    const st = this.st, n = st.b.length, W = this.stage.clientWidth - 46, H = this.stage.clientHeight - 56, tall = 3.1 + (this.CAP - 4)*.62;
+    const st = this.st, n = st.b.length, over = (st.m || []).some(m=>m && (m.k === 'lock' || m.k === 'funnel')) ? .45 : 0, W = this.stage.clientWidth - 46, H = this.stage.clientHeight - 56, tall = 3.1 + (this.CAP - 4)*.62, sh = this.shut(st.b, st.p);
     let bw = 0, per = n;
-    for(let rows=1;rows<=4;rows++){ const p = Math.ceil(n/rows), w = Math.min(W/(p + (p - 1)*.45), H/(rows*tall + (rows - 1)*.86), 76); if(w > bw + 2){ bw = w; per = p; } }
+    for(let rows=1;rows<=4;rows++){ const p = Math.ceil(n/rows), w = Math.min(W/(p + (p - 1)*.45), H/(rows*tall + (rows - 1)*.86 + over), 76); if(w > bw + 2){ bw = w; per = p; } }
     bw = Math.floor(Math.max(24, bw));
     const bh = Math.round(bw*tall), segH = (bh - bw*.55)/this.CAP;
     const r = this.root; r.innerHTML = '';
     r.style.setProperty('--bw', bw + 'px'); r.style.setProperty('--bh', bh + 'px'); r.style.setProperty('--seg', segH + 'px');
+    /* what lies over a closed bottle */
+    const cover = (m, x)=>m.k === 'lock' ? `<span class="bt-x lock">${btLock(m.c)}</span>` : `<span class="bt-x ${m.k}">${m.k === 'cloth' ? btCloth(bw, bh) : btIce(bw, bh)}${btCount(x, m.k)}</span>`;
     let row;
     st.b.forEach((x, i)=>{
       if(i % per === 0){ row = document.createElement('div'); row.className = 'bt-row'; r.appendChild(row); }
-      const b = document.createElement('button');
-      b.className = 'bottle' + (i === st.sel ? ' sel' : '') + (this.full(x) ? ' done' : '') + (fresh && fresh.done && fresh.j === i ? ' corked' : ''); b.dataset.i = i;
+      const b = document.createElement('button'), m = st.m && st.m[i], k = m ? m.k : '', full = this.full(x), dark = k === 'cloth' && sh[i] && !st.seen[i];
+      b.className = 'bottle' + (i === st.sel ? ' sel' : '') + (full ? ' done' : '') + (fresh && fresh.done && fresh.j === i ? ' corked' : '') + (k === 'small' || k === 'only' ? ' ' + k : '') + (sh[i] ? ' shut' + (k === 'cloth' && !dark ? ' thin' : '') : ''); b.dataset.i = i;
+      if(k === 'only') b.style.setProperty('--tag', liq(m.c));
       const hid = st.hide ? st.hide[i] || 0 : 0;
-      b.setAttribute('aria-label', say('Bottle {n}: {v}', {n:i + 1, v:x.length ? say('{v} from the top', {v:x.map((c, k)=>say(k < hid ? 'hidden' : SYM_NAME[c])).reverse().join(', ')}) : say('empty')}));
+      b.setAttribute('aria-label', this.label(i, x, sh[i]));
       let segs = '';
-      x.forEach((c, k)=>{
+      if(!dark) x.forEach((c, k)=>{
         if(k < hid){ segs += '<i class="seg hid">?</i>'; return; }
         const rv = fresh && fresh.rv && fresh.rv.i === i && k === fresh.rv.k;
         if(rv){ segs += `<i class="seg rv" style="--c:${liq(c)};background:${liq(c)}">${symSVG(c, LIQ[c])}</i>`; return; }
         const isNew = fresh && !fresh.quiet && fresh.j === i && k >= x.length - fresh.n; segs += `<i class="seg${isNew ? ' in' : ''}" style="--c:${liq(c)};background:${liq(c)};${isNew ? `animation-delay:${(k-(x.length-fresh.n))*70}ms` : ''}">${symSVG(c, LIQ[c])}</i>`; });
-      b.innerHTML = `<span class="glass"><span class="liq">${segs}</span></span>`;
+      const open = fresh && fresh.open && fresh.open[i];
+      b.innerHTML = `<span class="glass"><span class="liq">${segs}</span></span>` + (sh[i] ? cover(m, sh[i]) : open ? cover(m, open).replace('bt-x', 'bt-x off') : '')
+        + (full ? '' : k === 'only' ? `<span class="bt-x tag">${btTag(m.c)}</span>` : k === 'funnel' ? `<span class="bt-x funnel">${btFunnel()}</span>` : '');
+      if(!sh[i] && open) setTimeout(()=>{ const o = b.querySelector('.off'); if(o) o.remove(); }, 750);
       row.appendChild(b);
     });
   },
   mark(){ [...this.root.querySelectorAll('.bottle')].forEach(b=>b.classList.toggle('sel', +b.dataset.i === this.st.sel)); },
-  wobble(i){ const b = this.root.querySelector(`.bottle[data-i="${i}"]`); if(!b) return; b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); },
+  el(i){ return this.root.querySelector(`.bottle[data-i="${i}"]`); },
+  wobble(i, why){ if(why) Shell.toast(why); const b = this.el(i); if(!b) return; b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob'); },
+  /* why a bottle cannot be used right now, or nothing */
+  why(i, into){
+    const m = this.st.m && this.st.m[i], n = this.shut(this.st.b, this.st.p)[i]; if(!m || this.full(this.st.b[i])) return '';
+    if(n) return m.k === 'lock' ? 'The lock opens once you finish the color shown on it.'
+      : m.k === 'cloth' ? n === 1 ? 'Finish one more bottle, then the cloth comes off.' : say('Finish {n} more bottles, then the cloth comes off.', {n})
+      : n === 1 ? 'The ice melts after one more pour.' : say('The ice melts after {n} more pours.', {n});
+    return m.k === 'funnel' && !into && this.st.b[i].length ? 'You can pour into this bottle, but not out of it.' : m.k === 'only' && into ? 'This bottle only takes the color on its tag.' : '';
+  },
   tap(i){
     if(this.over || this.busy) return;
-    const st = this.st, b = st.b;
-    if(st.sel < 0){ if(!b[i].length || this.full(b[i])){ this.wobble(i); return; } st.sel = i; this.mark(); return; }
+    const st = this.st, b = st.b, sh = this.shut(b, st.p), stay = !b[i].length || this.full(b[i]) || sh[i] || this.kind(i) === 'funnel';
+    if(st.sel < 0){ if(stay){ this.wobble(i, this.why(i)); return; } st.sel = i; this.mark(); return; }
     if(st.sel === i){ st.sel = -1; this.mark(); return; }
-    const m = this.amt(b, st.sel, i);
+    const m = this.amt(b, st.sel, i, sh);
     if(m){
-      if(this.busy) return;
       const from = st.sel, col = b[from][b[from].length-1];
       this.undoStack.push(JSON.stringify(b)); if(this.undoStack.length > 200) this.undoStack.shift();
       for(let k=0;k<m;k++) b[i].push(b[from].pop());
-      st.moves++; st.sel = -1;
+      st.moves++; st.p++; st.sel = -1;
       /* the layer that is now on top of the source bottle comes into view */
       let rv = null;
       if(st.hide && b[from].length && st.hide[from] > b[from].length - 1){ st.hide[from] = b[from].length - 1; rv = {i:from, k:b[from].length - 1}; }
       else if(st.hide) st.hide[from] = Math.min(st.hide[from], Math.max(0, b[from].length - 1));
+      /* what this pour has opened */
+      const now = this.shut(b, st.p), open = sh.map((x, k)=>now[k] ? 0 : x);
+      open.forEach((x, k)=>{ if(x && this.kind(k) === 'cloth') st.seen[k] = 1; });
       const finish = ()=>{
         this.busy = false; if(current !== this || this.st !== st) return;
-        this.render({j:i, n:m, done:this.full(b[i]), quiet:!reduced(), rv});
-        if(this.full(b[i])){ const el = this.root.querySelector(`.bottle[data-i="${i}"]`); setTimeout(()=>burstEl(el && el.querySelector('.glass'), {n:12, r:46, colors:[LIQ[col], '#FFFFFF', '#FFC83D']}), 120); if(navigator.vibrate) navigator.vibrate(15); }
+        this.render({j:i, n:m, done:this.full(b[i]), quiet:!reduced(), rv, open:reduced() ? null : open});
+        const pop = (k, o, ms)=>{ const el = this.el(k); setTimeout(()=>burstEl(el && el.querySelector('.glass'), o), ms); };
+        if(this.full(b[i])){ pop(i, {n:12, r:46, colors:[LIQ[col], '#FFFFFF', '#FFC83D']}, 120); if(navigator.vibrate) navigator.vibrate(15); }
+        open.forEach((x, k)=>{ if(x) pop(k, {n:9, r:40, colors:this.kind(k) === 'ice' ? ['#FFFFFF', '#BFEBFF', '#7CCBF2'] : ['#FFC83D', '#FFFFFF', '#FFF3DC']}, 260); });
         this.commit();
       };
       this.pourAnim(from, i, m, col, finish);
-    } else if(b[i].length && !this.full(b[i])){ st.sel = i; this.mark(); }
-    else this.wobble(i);
+    } else if(!stay){ st.sel = i; this.mark(); }
+    else { const s = b[st.sel]; this.wobble(i, this.kind(i) === 'funnel' && !sh[i] && s[s.length-1] === b[i][b[i].length-1] ? '' : this.why(i, !b[i].length)); }
   },
   pourAnim(i, j, m, col, done){
-    const src = this.root.querySelector(`.bottle[data-i="${i}"]`), dst = this.root.querySelector(`.bottle[data-i="${j}"]`);
+    const src = this.el(i), dst = this.el(j);
     if(reduced() || !src || !dst){ done(); return; }
     this.busy = true;
-    const sr = src.getBoundingClientRect(), dr = dst.getBoundingClientRect(), rr = this.root.getBoundingClientRect();
+    const sr = src.querySelector('.glass').getBoundingClientRect(), dr = dst.querySelector('.glass').getBoundingClientRect(), rr = this.root.getBoundingClientRect();
     const dir = dr.left >= sr.left ? 1 : -1, ang = dir*68;
     const dx = (dr.left + dr.width/2) - (sr.left + sr.width/2) - dir*sr.height*.42, dy = (dr.top - sr.top) - sr.height*.32;
     src.classList.remove('sel'); src.style.zIndex = 6;
@@ -2206,17 +2342,15 @@ const bottles = {
     }, 250);
     setTimeout(done, 740);
   },
-  /* Trapped: only a handful of positions can still be reached and none of them is solved, so every pour just goes back and forth */
+  /* Trapped: only a limited number of positions can still be reached and none of them is solved, so every pour just goes back and forth */
   trapped(){
-    const key = b=>b.map(x=>x.join(',')).sort().join('|'), seen = new Set([key(this.st.b)]), q = [this.st.b];
+    const st = this.st, seen = new Set([this.same(st.b, st.p)]), q = [[st.b, st.p || 0]];
     for(let h=0;h<q.length;h++){
-      const b = q[h]; if(this.solved(b)) return false;
-      for(let i=0;i<b.length;i++) for(let j=0;j<b.length;j++){
-        const m = this.full(b[i]) ? 0 : this.amt(b, i, j); if(!m || !b[j].length && b[i].every(y=>y === b[i][0])) continue;
-        const nb = b.map(x=>x.slice()); for(let k=0;k<m;k++) nb[j].push(nb[i].pop());
-        const id = key(nb); if(seen.has(id)) continue;
-        if(seen.size >= 40) return false;
-        seen.add(id); q.push(nb);
+      const [b, p] = q[h]; if(this.solved(b)) return false;
+      for(const [i, j, n] of this.pours(b, p, true)){
+        const nb = this.poured(b, i, j, n), id = this.same(nb, p + 1); if(seen.has(id)) continue;
+        if(seen.size >= 300) return false;
+        seen.add(id); q.push([nb, p + 1]);
       }
     }
     return true;
@@ -2233,7 +2367,7 @@ const bottles = {
   },
   undo(){
     if(this.over || this.busy || !this.undoStack.length) return;
-    const st = this.st; st.b = JSON.parse(this.undoStack.pop()); st.sel = -1; st.moves++;
+    const st = this.st; st.b = JSON.parse(this.undoStack.pop()); st.p = Math.max(0, st.p - 1); st.sel = -1; st.moves++;
     /* what you have already seen stays visible */
     if(st.hide) st.hide = st.b.map((x, i)=>Math.min(st.hide[i] || 0, Math.max(0, x.length - 1)));
     this.render(); Shell.changed();
@@ -2252,22 +2386,22 @@ const bottles = {
   ]; },
   tool(id){ if(id === 'undo') this.undo(); else if(id === 'add') this.addBottle(); else if(id === 'hint') this.hint(); },
   hint(){
-    if(this.over) return;
+    if(this.over || this.busy) return;
     const st = this.st; st.sel = -1; this.mark();
     /* follow one full solution, so hints in a row never send you back and forth */
-    const key = b=>b.map(x=>x.join(',')).join('|'), now = key(st.b);
+    const key = (b, p)=>JSON.stringify([b, this.shut(b, p)]), now = key(st.b, st.p);
     let m = null, at = this.plan ? this.plan.keys.indexOf(now) : -1;
     if(at >= 0 && at < this.plan.moves.length) m = this.plan.moves[at];
     else {
-      const path = this.solve(st.b, 'path');
-      if(Array.isArray(path) && path.length){
-        const keys = [], b = st.b.map(x=>x.slice());
-        for(const [i, j] of path){ keys.push(key(b)); const n = this.amt(b, i, j); for(let q=0;q<n;q++) b[j].push(b[i].pop()); }
+      const path = this.solve(st.b, st.p);
+      if(path && path.length){
+        const keys = []; let b = st.b, p = st.p;
+        for(const [i, j] of path){ keys.push(key(b, p)); b = this.poured(b, i, j, this.amt(b, i, j, this.shut(b, p))); p++; }
         this.plan = {keys, moves:path}; m = path[0];
       } else m = path === undefined ? undefined : null;
     }
-    if(m && m !== true){
-      [m[0], m[1]].forEach((i, k)=>{ const b = this.root.querySelector(`.bottle[data-i="${i}"]`); if(!b) return; b.classList.remove('hint', 'hint2'); void b.offsetWidth; b.classList.add(k ? 'hint2' : 'hint'); setTimeout(()=>b.classList.remove('hint', 'hint2'), 2400); });
+    if(m){
+      m.forEach((i, k)=>{ const b = this.el(i); if(!b) return; b.classList.remove('hint', 'hint2'); void b.offsetWidth; b.classList.add(k ? 'hint2' : 'hint'); setTimeout(()=>b.classList.remove('hint', 'hint2'), 2400); });
       Shell.toast('Pour from the bouncing bottle into the outlined one');
     } else if(m === null && this.trapped()) this.checkDead();
     else if(m === null) Shell.toast(st.extra ? 'This can\u2019t be solved from here. Undo a few pours.' : 'Stuck. Add a bottle or undo a few pours.');
@@ -3239,7 +3373,7 @@ const HOW = {
   '2048':['Swipe to slide every tile. Two tiles with the same number merge into one.', 'Each move adds a new 2 or 4. Reach the goal: 4096 on Easy, 2048 on Medium, 256 on the small Hard board.', 'Keep going after the goal for a high score. The game ends when nothing can move.'],
   blocks:['Drag the pieces onto the board. Full rows and columns clear.', 'Pieces can’t be rotated. Clearing several lines at once, or on back-to-back turns, scores extra.', 'The game ends when none of the pieces fits.'],
   bubble:['Drag to aim and release to shoot. Three or more touching bubbles of one color pop.', 'Bubbles left hanging fall for bonus points. Swap trades your bubble for the next one.', 'Clear the board to win. You lose if the bubbles cross the dashed line.'],
-  bottles:['Sort the liquid so every bottle holds a single color.', 'Tap a bottle, then another to pour. Liquid only goes onto the same color or into an empty bottle.', 'Add bottle gives you one extra empty bottle per game.', 'In some levels, lower layers stay hidden until they reach the top.', 'Finish without hints, undo or an extra bottle for 3 stars. Tap Levels to play one again.'],
+  bottles:['Sort the liquid so every bottle holds a single color.', 'Tap a bottle, then another to pour. Liquid only goes onto the same color or into an empty bottle.', 'Add bottle gives you one extra empty bottle per game.', 'Finish without hints, undo or an extra bottle for 3 stars. Tap Levels to play one again.'],
   parking:['Tap a car to drive it out of the lot. It only leaves if the way ahead is clear.', 'Cars wait in the pickup row. Three of the same color drive off together.', 'Empty the lot to win. You lose if the pickup row fills up.', 'Finish without hints or undo for 3 stars. Tap Levels to play one again.']
 };
 GAMES.forEach(g=>{ g.how = HOW[g.id]; });
