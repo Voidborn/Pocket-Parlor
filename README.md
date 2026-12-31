@@ -22,7 +22,7 @@ With every release, raise `VERSION` in `sw.js`. Phones then offer the new versio
 
 | File | What it does |
 | --- | --- |
-| `index.html` | All games and scores |
+| `index.html` | All games and scores. The 120 levels of Parking Jam are the table `PARK`: one short recipe with a seed per level |
 | `style.css` | The look: rooms, boards, buttons, light and dark |
 | `art.js` | Drawn artwork: room colours, court cards, start-screen pictures, scenery |
 | `lang.js` | German texts, keyed by the English ones in the code |
