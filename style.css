@@ -517,6 +517,18 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 @media (min-width:600px){.lv-grid{grid-template-columns:repeat(8,1fr)}}
 @media (orientation:landscape) and (max-height:500px){.lv-grid{grid-template-columns:repeat(10,1fr)}}
 .lv-node{position:relative;aspect-ratio:1;min-width:0;border:0;border-radius:20px;background:var(--key);color:var(--key-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 var(--key-edge),0 7px 12px rgba(12,4,36,.24);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;transition:transform .08s,box-shadow .08s}
+.lv-ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 0;font-family:var(--display);font-weight:400;font-size:1.25rem;line-height:1.15}
+.lv-ch small{font-family:inherit;font-size:.95rem;color:var(--fg-soft)}
+.lv-ch.off{opacity:.72}
+.lv-ch+.lv-grid{margin-top:12px}
+.lv-node.hard::before{content:"";position:absolute;right:6px;top:6px;width:11px;height:11px;border-radius:50%;background:#F0364F;box-shadow:0 0 0 2px #fff}
+.lv-note+.lv-note{margin-top:8px}
+.lv-dot{flex:none;width:11px;height:11px;margin:0 16px;border-radius:50%;background:#F0364F;box-shadow:0 0 0 2px #fff}
+.meet{display:grid;gap:14px;margin-top:14px;text-align:left}
+.meet>div{display:flex;align-items:center;gap:16px}
+.meet .art{flex:none;width:84px;height:84px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(#5B4A96,#3C2F6E)}
+.meet .art svg{max-width:66px;max-height:70px;overflow:visible}
+.meet p{margin:0}.meet p b{display:block}
 .lv-node b{font-family:var(--display);font-weight:400;font-size:1.4rem;line-height:1}
 .lv-node small{font-size:.86rem;font-weight:700}
 .lv-node:active{transform:translateY(3px);box-shadow:0 0 0 var(--key-edge)}
@@ -530,6 +542,11 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .spark{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:0 0 8px currentColor;pointer-events:none;z-index:9999;animation:spark .65s cubic-bezier(.15,.7,.3,1) forwards}
 .spark.sq{border-radius:2px;rotate:45deg}
 @keyframes spark{to{translate:var(--dx) var(--dy);scale:.25;opacity:0}}
+/* ==== Color Sort: mechanics ==== */
+/* ==== end Color Sort ==== */
+
+/* ==== Parking Jam: mechanics ==== */
+/* ==== end Parking Jam ==== */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }

@@ -189,11 +189,13 @@ const Clock = {
 let current = null;
 let prefs = store.get('pp-prefs', {});
 function applyTheme(){ const r = document.documentElement; if(prefs.theme) r.dataset.theme = prefs.theme; else delete r.dataset.theme; if(prefs.deck) r.dataset.deck = prefs.deck; else delete r.dataset.deck;
-  document.querySelectorAll('meta[name=theme-color]').forEach((m, i)=>{ const dark = prefs.theme ? prefs.theme === 'dark' : i === 1, rm = current && ROOM[current.id]; m.content = rm ? (dark ? shade(rm.r1, .56) : rm.r1) : dark ? '#2A1C58' : '#F4EFFF'; if((i === 1) === matchMedia('(prefers-color-scheme: dark)').matches) r.style.setProperty('--bar', m.content); }); }
+  document.querySelectorAll('meta[name=theme-color]').forEach((m, i)=>{ const dark = prefs.theme ? prefs.theme === 'dark' : i === 1, rm = roomOf(current); m.content = rm ? (dark ? shade(rm.r1, .56) : rm.r1) : dark ? '#2A1C58' : '#F4EFFF'; if((i === 1) === matchMedia('(prefers-color-scheme: dark)').matches) r.style.setProperty('--bar', m.content); }); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>applyTheme());
+/* the colors of a game's room; in level games every chapter may repaint it */
+function roomOf(g){ const rm = g && ROOM[g.id]; return rm && g.levelInfo && g.variant === 'levels' ? {...rm, ...Levels.chapter(g, Levels.sel(g.id))} : rm; }
 /* paint the room of a game, or the lobby */
 function setRoom(g){
-  const r = document.documentElement, rm = g && ROOM[g.id];
+  const r = document.documentElement, rm = roomOf(g);
   if(rm){ r.dataset.game = g.id; r.style.setProperty('--r1', rm.r1); r.style.setProperty('--r2', rm.r2); r.style.setProperty('--rg', rm.g); r.style.setProperty('--b1', rm.b1 || ''); r.style.setProperty('--b2', rm.b2 || ''); }
   else { delete r.dataset.game; for(const k of ['--r1', '--r2', '--rg', '--b1', '--b2']) r.style.removeProperty(k); }
   $('#scene').innerHTML = rm && SCENE[g.id] || ''; applyTheme();
@@ -225,16 +227,31 @@ function seeded(seed, fn){
   try{ fn(); } finally { Math.random = orig; }
 }
 function deal(g, v){
-  if(v === 'levels' && g.levelInfo) seeded((g.id === 'bottles' ? 7919 : 104729)*Levels.sel(g.id) + 4242, ()=>g.newGame(v));
+  if(v === 'levels' && g.levelInfo) seeded(g.levelSeed(Levels.sel(g.id)), ()=>g.newGame(v));
   else g.newGame(v);
   g.first = g.sameDeal ? JSON.stringify(g.serialize()) : null;
 }
 const starSVG = on=>`<svg viewBox="0 0 20 20" class="${on ? 'on' : ''}" aria-hidden="true"><path d="${SYM[1]}"${on ? ' fill="url(#gold)"' : ''}/></svg>`;
 const starsHTML = (k, big)=>`<span class="st${big ? ' big' : ''}" role="img" aria-label="${say('{k} of 3 stars', {k})}">${starSVG(k > 0)}${starSVG(k > 1)}${starSVG(k > 2)}</span>`;
 /* Level mode (Color Sort, Parking Jam). Progress and stars live with the scores, so they sync too.
-   level = the next level to beat; stars = one digit per cleared level. */
+   level = the next level to beat; stars = one digit per cleared level.
+   What a level game brings along:
+     levelInfo(L)  {desc, has:[mechanic keys], hard:true for a tough one}, without dealing the level
+     levelSeed(L)  the seed the level is dealt from, so everybody gets the same puzzle
+     chapters      twelve of {name, r1, r2, g}, one per ten levels; r1, r2, g repaint the room and may be left out
+     mechs         {key:{name, text, art()}}; each is introduced with a card the first time a level has it */
 const Levels = {
-  COUNT:60,   /* designed levels per game; whoever clears them all can go on, at full difficulty */
+  COUNT:120, PER:10,   /* designed levels per game, and per chapter; whoever clears them all can go on, at full difficulty */
+  chapter(g, L){ return g.chapters ? g.chapters[Math.min(g.chapters.length - 1, Math.floor((L - 1)/this.PER))] : null; },
+  /* a mechanic this player has not met yet gets a short card before the level starts */
+  meet(g){
+    if(!g.mechs || g.variant !== 'levels' || $('#modal')) return;
+    const seen = (prefs.seen || '').split(' '), news = (g.levelInfo(g.lvl).has || []).filter(k=>g.mechs[k] && !seen.includes(g.id + '.' + k));
+    if(!news.length) return;
+    prefs.seen = seen.concat(news.map(k=>g.id + '.' + k)).join(' ').trim(); store.set('pp-prefs', prefs);
+    Shell.modal({title:news.length > 1 ? 'New in this level' : say('New: {m}', {m:say(g.mechs[news[0]].name)}),
+      body:`<div class="meet">${news.map(k=>{ const m = g.mechs[k]; return `<div><span class="art">${m.art()}</span><p>${news.length > 1 ? `<b>${say(m.name)}</b>` : ''}${say(m.text)}</p></div>`; }).join('')}</div>`, buttons:[{label:'Got it', primary:true}]});
+  },
   pick:{},
   rec(id){ return STATS[id + ':levels'] || {}; },
   top(id){ return this.rec(id).level || 1; },
@@ -260,14 +277,17 @@ const Levels = {
     const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="11" width="13" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
     let grid = '';
     for(let i=1;i<=n;i++){
-      const st = this.stars(id, i), cls = i < top ? 'done' : i === top ? 'cur' : 'lock';
-      grid += `<button class="lv-node ${cls}${i === live ? ' now' : ''}" data-n="${i}" aria-label="${say('Level {n}', {n:i})}, ${cls === 'lock' ? say('locked') : cls === 'cur' ? say('next up') : say('{k} of 3 stars', {k:st})}"><b>${i}</b>${cls === 'done' ? starsHTML(st) : cls === 'cur' ? `<small>${say('Play')}</small>` : lock}</button>`;
+      const st = this.stars(id, i), cls = i < top ? 'done' : i === top ? 'cur' : 'lock', inf = g.levelInfo(i), ch = (i - 1) % this.PER === 0 && i <= this.COUNT && this.chapter(g, i);
+      if(ch) grid += `${i > 1 ? '</div>' : ''}<h2 class="lv-ch${i > top ? ' off' : ''}">${say(ch.name)}<small>${i}\u2013${i + this.PER - 1}</small></h2><div class="lv-grid">`;
+      else if(i === 1) grid += '<div class="lv-grid">';
+      grid += `<button class="lv-node ${cls}${i === live ? ' now' : ''}${inf.hard ? ' hard' : ''}" data-n="${i}" aria-label="${say('Level {n}', {n:i})}, ${inf.hard ? say('hard level') + ', ' : ''}${cls === 'lock' ? say('locked') : cls === 'cur' ? say('next up') : say('{k} of 3 stars', {k:st})}"><b>${i}</b>${cls === 'done' ? starsHTML(st) : cls === 'cur' ? `<small>${say('Play')}</small>` : lock}</button>`;
     }
+    grid += '</div>';
     const w = document.createElement('div'); w.id = 'lvsheet'; w.className = 'lv-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', say('{g} levels', {g:say(g.title)}));
     w.innerHTML = `<div class="lv-in"><header class="topbar"><button class="icon-btn" data-x="1" aria-label="${say('Close levels')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="gtitle">${say('Levels')}</h1><div class="hud"><b>${this.sum(id)}</b><small>${say('of {n} stars', {n:Math.max(this.COUNT, top - 1)*3})}</small></div></header>
       <div class="lv-hero"><span class="txt"><small>${say(live ? 'In progress' : 'Up next')}</small><strong>${say('Level {n}', {n:hero})}</strong><span>${info.desc}</span></span><span class="gos">${live ? `<button class="go again" data-n="${hero}" data-r="1">${say('Restart')}</button>` : ''}<button class="go" data-n="${hero}">${say(live ? 'Resume' : 'Play')}</button></span></div>
-      <div class="lv-body"><p class="lv-note">${starsHTML(3)}<span>${say(id === 'bottles' ? 'Finish without hints, undo or an extra bottle for 3 stars.' : 'Finish without hints or undo for 3 stars.')}</span></p>
-      <div class="lv-grid">${grid}</div></div></div>`;
+      <div class="lv-body"><p class="lv-note">${starsHTML(3)}<span>${say(id === 'bottles' ? 'Finish without hints, undo or an extra bottle for 3 stars.' : 'Finish without hints or undo for 3 stars.')}</span></p>${g.levelInfo(this.PER).hard ? `<p class="lv-note"><i class="lv-dot"></i><span>${say('A red dot marks a hard level.')}</span></p>` : ''}
+      ${grid}</div></div>`;
     w.addEventListener('click', e=>{
       if(e.target.closest('[data-x]')){ this.dismiss(); return; }
       const b = e.target.closest('[data-n]'); if(b) this.choose(+b.dataset.n, b, !!b.dataset.r);
@@ -413,7 +433,7 @@ function showEnd(g, won, r, nb){
   Shell.modal({
     center: true, cup: won && !lv,
     title: won ? (lv ? say('Level {n} cleared!', {n:g.lvl}) : 'You won!') : (r.title || 'Game over'),
-    text: lv && won && g.got < 3 ? 'Finish without help next time for all 3 stars.' : r.text, lines: r.lines, badges: nb,
+    text: lv && won ? (g.chapters && g.lvl % Levels.PER === 0 && g.lvl <= Levels.COUNT ? say('You finished \u201C{c}\u201D.', {c:say(Levels.chapter(g, g.lvl).name)}) + ' ' : '') + (g.got < 3 ? say('Finish without help next time for all 3 stars.') : '') : r.text, lines: r.lines, badges: nb,
     body: lv && won ? starsHTML(g.got, true) : '',
     buttons:[{label:'Back to menu', onClick:()=>go('')}, won ? {label:lv ? 'Next level' : 'Play again', primary:true, onClick:()=>startNew(g.variant)} : {label:'Restart', primary:true, onClick:()=>restart()}]
   });
@@ -527,7 +547,8 @@ function startNew(v){
   if(g.started && !g.over) Stats.loss(g.statKey());
   clearSave(g); Clock.reset(0);
   prefs[g.id] = v; store.set('pp-prefs', prefs);
-  g.aid = 0; g.won = false; deal(g, v); renderChrome();
+  g.aid = 0; g.won = false; deal(g, v); if(g.levelInfo) setRoom(g); renderChrome();
+  if(g.levelInfo) Levels.meet(g);
 }
 function showScreen(id){ for(const s of ['home','game','scores']) $('#'+s).hidden = s !== id; }
 function closeCurrent(){ Levels.close(); if(current){ saveCurrent(); current.unmount(); Clock.pause(); current = null; } closeModal(); }
@@ -545,9 +566,11 @@ function openGame(g){
     catch(e){ clearSave(g); }
   }
   if(!ok){ Clock.reset(0); g.aid = 0; deal(g, modeOf(g)); }
+  if(g.levelInfo) setRoom(g);
   renderChrome(); if(g.resize) g.resize();
   /* first visit to a game nobody has played yet: show the rules once */
   if(!prefs['how-' + g.id] && !g.variants.some(v=>(STATS[g.id + ':' + v.id] || {}).played)){ prefs['how-' + g.id] = 1; store.set('pp-prefs', prefs); Shell.help(g); }
+  if(!ok && g.levelInfo) Levels.meet(g);
 }
 function go(h){ location.hash = h || 'home'; }
 function route(){
@@ -2052,6 +2075,7 @@ const bottles = {
       const end = L > 50, cap = L > 20 && L % 7 === 0 || end && L % 3 === 0 ? 5 : 4, hide = L >= 10 && L % 5 === 0 || end && L % 2 === 0;
       return {n:Math.min(cap === 5 ? (end ? 11 : 10) : 12, 3 + Math.floor(9*Math.pow(Math.min(1, (L - 1)/49), .62) + .02)), cap, hide};
     }},
+  levelSeed(L){ return 7919*L + 4242; },
   CAP:4, started:false, over:false, variant:'easy', undoStack:[],
   levelInfo(L){ const c = this.CFG.at(L); return {desc:[say('{n} colors', {n:c.n}), c.cap === 5 && say('deeper bottles'), c.hide && say('hidden layers')].filter(Boolean).join(', ')}; },
   statKey(){ return 'bottles:' + this.variant; },
@@ -2304,6 +2328,7 @@ function carSVG(ci, len, rot, symSize, hidden){
 const parking = {
   id:'parking', title:'Parking Jam', color:'#FFA08A', blurb:'Drive cars out, match three colors',
   variants:[{id:'levels', label:'Levels'}], defaultVariant:'levels',
+  levelSeed(L){ return 104729*L + 4242; },
   SLOTS:7, started:false, over:false, variant:'easy', undoStack:[],
   levelInfo(L){ const c = parkLevel(L); return {desc:[say('{n} cars', {n:c.N}), c.hide && say('some a mystery'), c.undos !== Infinity && (c.undos > 1 ? say('{n} undos', {n:c.undos}) : say('one undo'))].filter(Boolean).join(', ')}; },
   statKey(){ return 'parking:' + this.variant; },
