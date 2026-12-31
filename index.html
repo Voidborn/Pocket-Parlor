@@ -2416,20 +2416,104 @@ const bottles = {
 /* ---------------- Parking Jam ---------------- */
 const CARC = ['#FF5D8F','#FFC83D','#2EC4A6','#3D7BFF','#B69CFF','#FF8A2B','#9BE15D','#29C5F6','#A0662F'];
 const CAR_HID = '#9C96B6';
-const PARK = {easy:{C:6, R:8, N:12, P:4, open:2, truck:.15, aim:1, pickN:1, undos:Infinity}, medium:{C:7, R:9, N:18, P:5, open:3, truck:.22, aim:.6, pickN:8, undos:5}, hard:{C:8, R:11, N:27, P:6, open:3, truck:.3, aim:.2, pickN:24, undos:3},
-  expert:{C:9, R:12, N:33, P:8, open:3, truck:.32, aim:.12, pickN:40, undos:2},
-  mystery:{C:8, R:11, N:27, P:7, open:3, truck:.3, aim:.2, pickN:24, undos:3, hide:.65},
-  master:{C:9, R:13, N:36, P:9, open:3, truck:.35, aim:.08, pickN:50, undos:1, hide:.5}};
-/* levels: the lot, the cars and the colors grow up to level 60. rate = how often a player who just plays along would win:
-   from nearly always down to one game in twenty. Every 10th level is a hard one, the level after it a breather. */
+/* A lot, seen from above: '.' asphalt, '#' flower bed, 'a' and 'b' barriers. '6x8' is a plain one of that size;
+   a name with ~ is mirrored, with ! upside down. */
+const LOT = {
+  island:'....../....../....../..##../..##../....../....../......',
+  nooks:'#...../....../....../...##./....../....../....../.....#',
+  ring:'......./......./......./..###../..###../..###../......./......./.......',
+  bigring:'......../......../......../..####../..####../..####../..####../..####../......../......../........',
+  cross:'##....##/##....##/##....##/......../......../......../......../##....##/##....##/##....##',
+  ell:'....####/....####/....####/....####/......../......../......../......../......../........',
+  tee:'........./........./........./........./##.....##/##.....##/##.....##/##.....##/##.....##/##.....##/##.....##',
+  aitch:'...###.../...###.../...###.../........./........./........./........./...###.../...###.../...###...',
+  lanes:'........./........./..#...#../..#...#../..#...#../..#...#../..#...#../..#...#../..#...#../........./.........',
+  slalom:'......../......../......../#####.../......../......../......../...#####/......../......../........',
+  four:'....#..../....#..../....#..../....#..../....#..../####.####/....#..../....#..../....#..../....#..../....#....',
+  waist:'......../......../......../#......#/##....##/##....##/##....##/#......#/......../......../........',
+  gem:'##.....##/#.......#/........./........./........./........./........./........./........./#.......#/##.....##',
+  dots:'......../.#....#./......../...#..../......../......../....#.../......../.#....#./........',
+  twins:'........./........./........./...###.../...###.../........./........./........./...###.../...###.../........./........./.........',
+  wheel:'...#..../...#..../...#..../......../......../.....###/###...../......../......../....#.../....#.../....#...',
+  steps:'.....###/.....###/......##/......##/.......#/.......#/......../......../......../......../........',
+  cup:'...##.../...##.../...##.../...##.../...##.../......../......../......../......../........',
+  alley:'#.......#/#.......#/........./........./#.......#/#.......#/#.......#/#.......#/........./........./#.......#/#.......#',
+  zig:'....###../......#../......#../........./........./........./........./..#....../..#....../..###....',
+  exit:'......./......./......./......./......./......./......./......./#.aaa.#',
+  courts:'......./......./......./......./##aaa##/......./......./......./.......',
+  halves:'....#..../....#..../....#..../....#..../....a..../....a..../....a..../....#..../....#..../....#..../....#....',
+  toll:'#aaa#bbb#/........./........./........./........./........./........./........./........./........./........./.........',
+  yard:'......../.######./.#....#./.#....#./.#....#./.#....#./.#....#./.##aa##./......../......../........',
+  ferry:'......../......../......../......../#aaaaaa#/......../......../......../#bbbbbb#/......../......../......../........',
+  sides:'........./........./a......../a......../a......../a.......b/........b/........b/........b/........./.........',
+  pier:'........./........./........./#aaa#..../........./........./........./........./....#bbb#/........./........./.........'
+};
+/* The levels: lot, cars, colors, trucks in percent, what else is there, seed. The seeds were picked from 3000 each by how often
+   two simulated players win (trial() below, and a careless one), so changing how a lot is built means picking new seeds.
+   a40 b70: barrier opens after 40 / 70 percent of the cars; g4: garage with four cars; i3: three frozen cars; k2: a key and two locked cars;
+   p2: two linked pairs; h40: 40 percent mystery cars; n9: how entangled the cars are; q8: how deep the next car of a set hides, up to 10;
+   o2: at most two colors begun at once on the way that solves it (else three); x1: a hard level besides every tenth */
+const PARK = [
+  '6x8 9 3 0 o2 2zr9', '6x8 9 3 10 o2,n2 7qr', '6x8 12 3 10 o2,n2 7rm', '6x9 12 4 15 n2 o5nl', '6x8 12 4 20 n3 1d60p',   /* 1 */
+  'island 9 3 0 o2 12mb', 'nooks 12 4 15 n3 1yyz9', '7x9 15 4 15 n4 5j84s', 'ring 15 4 15 n3 5xrfj', 'cross 15 5 20 n8 5woz9',
+  '7x9 15 3 15 n3,q3 257r', 'ell 18 5 20 n6,q4 ftqe', 'dots 18 4 20 n6,q4 43i0d', '7x8 12 4 0 h50,n3 5fdrg', 'bigring 18 4 20 n8,q4 dpkm2',   /* 11 */
+  '7x9 18 5 20 h40,n8,q4 hbp1', 'steps 18 5 30 n8,q4 2v972', '6x9 15 5 20 n12,q4 u5gf', 'waist 18 5 20 h40,n6,q4 4zcqo', 'tee 21 6 25 n14,q4 4satm',
+  '7x10 18 4 20 n4,q4 38xsa', 'exit 12 4 0 a40 2pwxo', 'courts 15 4 15 a45,n5,q4 7rtl6', 'gem 21 5 25 n10,q5 69j0z', 'halves 21 5 20 a40,n8,q5 306dl',   /* 21 */
+  '8x10 24 4 25 n10,q5 5ej9o', 'toll 24 5 25 a30,b60,n8,q5 7c08k', 'cup! 21 6 20 h40,n10,q5 fkp7z', 'yard 15 5 10 a50,n5,q5 dly4n', 'ferry 24 6 25 a30,b60,n12,q5 27r17',
+  'slalom 21 4 25 n5,q5 c0nux', '7x9 12 4 0 g4 fy646', 'ell~ 21 5 20 g4,n8,q5 e5ehm', 'aitch 24 6 30 n14,q5 8b2f5', '8x10 24 5 20 g3,g3,n8,q5 6j5kp',   /* 31 */
+  'four 24 6 25 h40,n10,q6 2r7fw', 'courts! 18 5 15 a45,g4,n8,q6 gazy5', 'pier 27 5 25 a30,b60,n8,q6 dssla', 'wheel 24 6 20 g5,n12,q6 3g21', '8x11 27 7 30 g4,h40,n16,q6 3rc11',
+  'zig 21 4 20 n5,q6 72ead', '7x9 12 4 0 i2 fmmta', 'gem 21 5 20 i3,n8,q6 194pw', 'lanes 27 6 30 n12,q6 cxl8e', 'cross! 18 5 15 i2,g3,n8,q6 5f6t4',   /* 41 */
+  '9x11 30 5 30 n10,q6 dl3r6', 'sides 27 6 25 a30,b60,i2,n10,q6 6cr07', '7x8 18 6 20 i3,n14,q7,x1 5qb15', 'twins 30 7 30 h40,n12,q7 fv6sf', 'waist 21 7 20 i4,g4,n16,q7 e4k45',
+  'dots~ 21 4 20 g4,n5,q7 5im2q', '7x9 12 4 0 k1 akiq8', 'steps~ 21 5 25 k2,n8,q7 d9kdp', 'halves~ 24 6 20 a45,k2,n10,q7 1n166', '9x10 27 5 30 h50,n12,q7 7omxb',   /* 51 */
+  'ring 18 5 10 g4,k1,n8,q7 g28wd', 'toll! 27 7 25 a30,b60,k2,n10,q7 3ujv3', 'alley 27 6 30 i3,n12,q7 55d51', 'bigring 21 6 20 k3,h40,n12,q7 aih6', 'ferry! 24 7 25 a30,b60,k2,n16,q8 58cx5',
+  '8x12 27 4 30 n6,q8 afe9b', '7x9 12 4 0 p1 17v03', 'tee! 21 5 20 p2,n8,q8 ncaa', 'aitch 24 6 20 p2,g4,n10,q8 9g4c', 'courts 18 6 15 a50,p1,n10,q8 1fzhq',   /* 61 */
+  '9x12 33 5 30 h40,n10,q8 duy7o', 'wheel~ 24 6 20 p2,i3,n12,q8 9cpkg', 'yard! 15 5 10 a45,p1,n8,q8 d2b3o', 'zig~ 24 7 20 p3,n14,q8,x1 88iwy', 'gem 24 7 25 p2,k2,n18,q8 2qsv4',
+  'ell 21 4 25 i2,n6,q8 eetzk', 'pier! 27 6 25 a25,b55,g4,n10,q9 f2k6i', '6x8 15 6 10 p2,n14,q9 1xazv', '8x11 27 5 20 g3,g3,n10,q9 fej5s', 'lanes 27 7 30 k2,h40,n12,q9 7yhdt',   /* 71 */
+  'sides~ 27 6 25 a30,b60,p2,n10,q9 1jon', '9x13 36 6 35 n14,q9 7v2b3', 'cup 21 7 15 i3,p1,n14,q9,x1 8hamu', 'slalom~ 24 6 20 g5,k2,n12,q9 6yczk', 'twins 33 8 30 g4,h40,n20,q9 8npje',
+  '8x10 24 4 20 p2,n6,q9 fmg1u', 'steps! 24 6 20 g4,i3,n12,q9 hi7gi', 'toll 27 6 25 a35,b65,h40,n12,q9 7nl4a', 'cross 18 6 10 p2,k1,n12,q10 g2wnk', '9x12 33 7 35 k3,n14,q10 2mjbh',   /* 81 */
+  'halves 27 6 20 a45,g4,n12,q10 febr3', 'bigring 21 7 15 p2,i2,n14,q10 cgqc8', 'exit! 18 6 15 a50,k1,n14,q10 4cj04', 'alley 30 7 30 g5,h40,n14,q10,x1 4xwjr', 'ferry 27 8 25 a30,b60,p2,n20,q10 7f1h7',
+  'waist! 21 4 20 g3,k1,n8,q10 gyz3r', '9x11 30 6 25 i4,n14,q10 78ud4', 'pier~ 27 7 25 a30,b60,k2,n12,q10 5omjo', '7x9 18 7 15 p2,h40,n14,q10 frdco', 'twins 33 6 30 g4,p2,n14,q10 4gldo',   /* 91 */
+  'gem 24 7 20 i3,k2,n14,q10 9tehl', 'sides! 30 7 25 a30,b60,g4,n14,q10 1hi4h', 'dots 24 8 20 p3,n16,q10,x1 5c0nc', 'aitch! 27 7 20 g4,g3,i2,n14,q10 3ud68', '9x13 39 8 30 g5,k2,n20,q10 a85jy',
+  '8x11 27 4 25 h40,n8,q10 5sh92', 'wheel 27 6 20 g4,p2,n14,q10 2ugg5', 'courts 18 6 10 a45,i2,n12,q10 26ilw', 'lanes 30 7 30 g4,k2,n14,q10 2l1wn', 'ring 18 7 10 p2,g3,n14,q10 eipbc',   /* 101 */
+  'toll~ 30 7 25 a30,b60,i3,n14,q10 hqrua', 'slalom 24 8 20 h50,p2,n16,q10 5votn', '9x12 36 7 30 g4,g4,n16,q10 bljc9', 'yard 15 6 0 a40,k1,p1,n12,q10,x1 ajhm6', 'ferry! 30 8 20 a30,b60,g4,i2,n20,q10 cv2gw',
+  'tee 24 5 20 g4,p1,n8,q10 9nurs', 'four 27 8 20 k2,h40,p1,n14,q10 4eoj2', '9x13 39 7 25 i4,n16,q10 3kjj0', 'zig 27 7 20 g4,h40,n16,q10 1795s', 'halves~ 30 7 20 a45,g4,p2,n16,q10 dnpqx',   /* 111 */
+  'cup! 24 8 10 k2,i3,n16,q10 d0mos', 'pier 33 8 25 a30,b60,g4,p1,n16,q10 cqsqd', '6x9 18 8 10 g3,p1,n18,q10,x1 5lfps', 'twins 36 8 30 g4,k2,h40,n18,q10 bi4ha', '9x13 42 9 30 g5,k2,i2,p2,n24,q10 7pyng'
+];
+const BED = 1000, GARAGE = 2000, GATE = 3000;   /* in the map of the lot: these numbers and up are no cars */
+const parkSpecs = {};
 function parkLevel(L){
-  const t = Math.min(1, (L - 1)/59), C = L <= 8 ? 6 : L <= 20 ? 7 : L <= 38 ? 8 : 9, R = {6:8, 7:9, 8:11, 9:12}[C] + (L >= 52 ? 1 : 0);
-  const N = 9 + 3*[4, 9, 13, 21, 29, 35, 39, 45, 52].filter(x=>L >= x).length, swing = L % 10 === 0 ? -.12 : L > 10 && L % 10 === 1 ? .12 : 0;
-  return {C, R, N, P:Math.min(9, N/3, 3 + Math.floor((L + 4)/7)), open:L < 6 ? 2 : 3, truck:.12 + .23*t, aim:0, pickN:Math.round(1 + 45*t*t),
-    rate:Math.max(.06, Math.min(1, .98 - .93*Math.pow(t, .75) + swing)), undos:L <= 10 ? Infinity : L <= 25 ? 5 : L <= 45 ? 3 : 2, hide:L >= 15 && L % 5 === 0 ? .3 + .3*t : 0};
+  if(parkSpecs[L]) return parkSpecs[L];
+  /* past the designed levels the later recipes come around again, each time with new cars */
+  const [lot, N, P, truck, more, seed] = PARK[L <= PARK.length ? L - 1 : 60 + (L - PARK.length)*23 % 60].split(' ');
+  const c = {N:+N, P:+P, truck:truck/100, open:3, pickN:1, dig:0, hide:0, ice:0, lock:0, tie:0, homes:[], walls:[], gates:[],
+    seed:L <= PARK.length ? parseInt(seed, 36) : 0, undos:L <= 10 ? Infinity : L <= 40 ? 5 : L <= 80 ? 3 : 2, hard:L % 10 === 0};
+  const part = {};
+  for(const [, k, n] of more.matchAll(/([a-z])(\d+)/g)){
+    if(k === 'g') c.homes.push(+n);
+    else if(k === 'a' || k === 'b') part[k] = Math.round(N*n/100);
+    else if(k === 'h') c.hide = n/100;
+    else if(k === 'x') c.hard = true;
+    else if(k === 'q') c.dig = n/10;
+    else c[{i:'ice', k:'lock', p:'tie', n:'pickN', o:'open'}[k]] = +n;
+  }
+  const map = LOT[lot.replace(/\W/g, '')], size = lot.split('x');
+  let rows = map ? map.split('/') : Array(+size[1]).fill('.'.repeat(size[0]));
+  if(lot.includes('~')) rows = rows.map(r=>r.split('').reverse().join(''));
+  if(lot.includes('!')) rows = rows.reverse();
+  c.C = rows[0].length; c.R = rows.length;
+  rows.join('').split('').forEach((ch, k)=>{
+    if(ch === '#') c.walls.push(k);
+    else if(ch !== '.'){ let g = c.gates.find(x=>x.ch === ch); if(!g) c.gates.push(g = {ch, n:part[ch], cells:[]}); g.cells.push(k); }
+  });
+  c.has = [c.walls.length && 'bed', c.hide && 'mystery', c.gates.length && 'gate', c.homes.length && 'garage', c.ice && 'ice', c.lock && 'key', c.tie && 'pair'].filter(Boolean);
+  return parkSpecs[L] = c;
 }
-const carName = c=>say(c.len > 2 ? 'truck, {s}, facing {d}' : 'car, {s}, facing {d}', {s:say(c.hid ? 'hidden' : SYM_NAME[c.c]), d:say({U:'up', D:'down', L:'left', R:'right'}[c.dir])});
-Object.defineProperty(PARK, 'levels', {enumerable:true, get(){ return parkLevel(Levels.sel('parking')); }});
+const bits = v=>{ let n = 0; for(;v;v &= v - 1) n++; return n; };
+const anyOf = a=>a[Math.random()*a.length|0];
+const carName = c=>{
+  const s = say(c.len > 2 ? 'truck, {s}, facing {d}' : 'car, {s}, facing {d}', {s:say(c.hid ? 'hidden' : SYM_NAME[c.c]), d:say({U:'up', D:'down', L:'left', R:'right'}[c.dir])});
+  const x = c.ice ? 'frozen' : c.lock ? 'locked up' : c.key ? 'has the key' : c.tie != null ? 'linked' : ''; return x ? s + ', ' + say(x) : s;
+};
 const ROT = {U:0, R:90, D:180, L:270};
 /* top-down car / truck drawing; front of the vehicle points up */
 function carSVG(ci, len, rot, symSize, hidden){
@@ -2459,21 +2543,91 @@ function carSVG(ci, len, rot, symSize, hidden){
   return s + '</svg>';
 }
 
+/* ---- what else stands on a lot; one square is 40 units ---- */
+const PK_INK = '#1D1838';
+/* flower beds: squares that touch grow together */
+function bedSVG(cells, C, R, look){
+  const has = new Set(cells), at = (k, dx, dy)=>{ const x = k % C + dx, y = (k/C|0) + dy; return x >= 0 && x < C && y < R && has.has(y*C + x); };
+  const layer = (i, r)=>cells.map(k=>{
+    const x = k % C*40, y = (k/C|0)*40, w = 40 - 2*i, box = (a, b, c, d)=>`M${a} ${b}h${c}v${d}h${-c}z`;
+    return `M${x + i + r} ${y + i}h${w - 2*r}a${r} ${r} 0 0 1 ${r} ${r}v${w - 2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r - w}a${r} ${r} 0 0 1 ${r} ${-r}z`
+      + (at(k, 1, 0) ? box(x + 20, y + i, 40, w) : '') + (at(k, 0, 1) ? box(x + i, y + 20, w, 40) : '') + (at(k, 1, 0) && at(k, 0, 1) && at(k, 1, 1) ? box(x + 20, y + 20, 40, 40) : '');
+  }).join('');
+  const [curb, ground, leaf, bloom] = look, dk = shade(leaf, .62), lt = tint(leaf, .28);
+  const plant = k=>{
+    const x = k % C, y = k/C|0, cx = x*40 + 20, cy = y*40 + 20, v = (x*5 + y*3) % 4;
+    if(v === 1) return [[-7, -6], [7, -3], [-2, 8]].map(([a, b])=>`<g transform="translate(${cx + a} ${cy + b})"><path d="M-6 2.500a6 3.500 0 0 0 12 0z" fill="${dk}"/><g fill="${bloom}"><circle cy="-3" r="2.700"/><circle cx="3" r="2.700"/><circle cy="3" r="2.700"/><circle cx="-3" r="2.700"/></g><circle r="1.900" fill="#FFF3B8"/></g>`).join('');
+    const r = v === 3 ? 9 : 12.500;
+    return `<circle cx="${cx + 1.500}" cy="${cy + 2.500}" r="${r}" fill="#0A0520" opacity=".28"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${dk}"/><circle cx="${cx - .6}" cy="${cy - 1.200}" r="${r - 1.500}" fill="${leaf}"/><path d="M${cx - r*.55} ${cy - r*.1}a${r*.5} ${r*.5} 0 0 1 ${r*.62} ${-r*.5}" fill="none" stroke="${lt}" stroke-width="2.600" stroke-linecap="round"/><circle cx="${cx + r*.3}" cy="${cy + r*.25}" r="${r*.17}" fill="${lt}"/>`;
+  };
+  return `<path d="${layer(1.500, 12)}" fill="${shade(curb, .7)}"/><path d="${layer(2.500, 11)}" fill="${curb}"/><path d="${layer(6, 8)}" fill="${shade(ground, .8)}"/><path d="${layer(7, 7.500)}" fill="${ground}"/>` + cells.map(plant).join('');
+}
+/* a barrier across n squares; the arm is drawn on its own so it can swing up */
+function gateSVG(n){
+  const W = n*40, post = x=>`<rect x="${x}" y="8" width="11" height="25" rx="3.500" fill="${PK_INK}"/><rect x="${x + 1.500}" y="9" width="8" height="21" rx="2.500" fill="#C9C4D8"/><rect x="${x + 1.500}" y="9" width="8" height="6" rx="2.500" fill="#fff" opacity=".7"/>`;
+  let s = ''; for(let x=20;x<W - 14;x+=22) s += `M${x} 13.500h11l-5 11h-11z`;
+  return `<svg viewBox="0 0 ${W} 40" aria-hidden="true"><rect x="6" y="19" width="${W - 12}" height="12" rx="5" fill="#0A0520" opacity=".3"/>${post(2)}${post(W - 13)}<g class="arm"><rect x="6" y="12" width="${W - 12}" height="14" rx="5" fill="${PK_INK}"/><rect x="7.500" y="13.500" width="${W - 15}" height="11" rx="3.800" fill="#fff"/><path d="${s}" fill="#F0364F"/><rect x="9" y="14.500" width="${W - 18}" height="2.600" rx="1.300" fill="#fff" opacity=".55"/></g></svg>`;
+}
+/* a garage of two squares, its way out at the top; through the glass roof you see who comes next */
+function garageSVG(ci, rot){
+  const car = ci == null ? '' : `<g class="nx"><svg x="4.600" y="3" width="30.800" height="71" overflow="visible">${carSVG(ci, 2, rot).replace('class="car-svg"', 'width="30.800" height="71" overflow="visible"')}</svg></g>`;
+  const bars = [22, 42, 62].map(y=>`<path d="M3 ${y}h34" stroke="#fff" stroke-width="1.600" opacity="${ci == null ? .16 : .5}"/>`).join('');
+  return `<svg viewBox="0 0 40 80" aria-hidden="true"><rect x=".5" y="1" width="39" height="79" rx="7" fill="#0A0520" opacity=".35"/><rect x="1" y="1" width="38" height="77" rx="6" fill="#262140"/>${car}<rect x="2" y="2" width="36" height="75" rx="5.500" fill="${ci == null ? '#5B5578' : '#BFE0FF'}" opacity="${ci == null ? 1 : .24}"/>${bars}<rect x="2" y="2" width="36" height="75" rx="5.500" fill="none" stroke="${PK_INK}" stroke-width="4.500"/><rect x="2" y="2" width="36" height="75" rx="5.500" fill="none" stroke="#EDE8F7" stroke-width="2.600"/>
+    <rect x="-1" y="-1" width="42" height="11" rx="3" fill="${PK_INK}"/><rect x=".4" y=".4" width="39.200" height="8.200" rx="2" fill="#fff"/><path d="M.4 2.400a2 2 0 0 1 2-2h5.600v8.200H2.400a2 2 0 0 1-2-2zM15.700.4h8.600v8.200h-8.600zM32 .4h5.600a2 2 0 0 1 2 2v4.200a2 2 0 0 1-2 2H32z" fill="#F0364F"/></svg>`;
+}
+/* the block of ice around a car */
+const iceSVG = len=>{ const H = len*50 - 10; return `<svg class="car-ice" viewBox="0 0 39 ${H}" aria-hidden="true"><rect x="-3" y="-3" width="45" height="${H + 6}" rx="9" fill="#A9E4FF" opacity=".34"/><path d="M-3 ${H*.36}L14 -3H26L-3 ${H*.62}zM42 ${H*.42}L10 ${H + 3}H22L42 ${H*.68}z" fill="#fff" opacity=".3"/><rect x="-3" y="-3" width="45" height="${H + 6}" rx="9" fill="none" stroke="#2F7FB5" stroke-width="3.400"/><rect x="-3" y="-3" width="45" height="${H + 6}" rx="9" fill="none" stroke="#F2FCFF" stroke-width="1.900"/></svg>`; };
+const LOCK_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 9V6.500a4 4 0 0 1 8 0V9" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/><rect x="4" y="8.500" width="12" height="8.500" rx="2.200" fill="#fff"/><circle cx="10" cy="12.200" r="1.500" fill="#B3122F"/><path d="M10 12.500v2" stroke="#B3122F" stroke-width="1.500" stroke-linecap="round"/></svg>';
+const KEY_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><g transform="rotate(-45 10 10)" fill="none" stroke="#3A2200" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.200" cy="10" r="3.300"/><path d="M8.700 10H18M17.200 10v3.300M13.600 10v2.700"/></g></svg>';
+/* two coupling rods between cars side by side */
+const TIE_SVG = `<svg class="car-tie" viewBox="0 0 34 64" aria-hidden="true">${[2, 48].map(y=>`<g transform="translate(0 ${y})"><path d="M5 7h24" stroke="${PK_INK}" stroke-width="10"/><path d="M5 7h24" stroke="#F4F1FB" stroke-width="6"/><path d="M8 5.600h18" stroke="#fff" stroke-width="2"/>${[5, 29].map(x=>`<circle cx="${x}" cy="7" r="7" fill="${PK_INK}"/><circle cx="${x}" cy="7" r="5" fill="#F4F1FB"/><circle cx="${x}" cy="7" r="2" fill="${PK_INK}"/>`).join('')}</g>`).join('')}</svg>`;
+const parkArt = (w, h, s)=>`<svg viewBox="0 0 ${w} ${h}" width="${w > h ? 66 : Math.round(66*w/h)}" height="${w > h ? Math.round(66*h/w) : 66}">${s}</svg>`;
+const parkCar = (i, rot, hid)=>carSVG(i, 2, rot || 0, null, hid).replace('class="car-svg"', 'width="39" height="90" overflow="visible"');
+const parkSign = (x, y, fill, ink, t)=>`<circle cx="${x}" cy="${y}" r="15" fill="${ink}"/><circle cx="${x}" cy="${y}" r="13" fill="${fill}"/><text x="${x}" y="${y + .5}" text-anchor="middle" dominant-baseline="central" font-family="Rubik,sans-serif" font-weight="800" font-size="17" fill="${ink}">${t}</text>`;
+/* asphalt and beds for a lot, unless its chapter says otherwise */
+const PK_LOT = ['#514E70', '#403D5C', .3], PK_BED = ['#D9D3E6', '#5E9E4B', '#3F8F46', '#FF8FB4'];
+
 const parking = {
   id:'parking', title:'Parking Jam', color:'#FFA08A', blurb:'Drive cars out, match three colors',
   variants:[{id:'levels', label:'Levels'}], defaultVariant:'levels',
-  levelSeed(L){ return 104729*L + 4242; },
-  SLOTS:7, started:false, over:false, variant:'easy', undoStack:[],
-  levelInfo(L){ const c = parkLevel(L); return {desc:[say('{n} cars', {n:c.N}), c.hide && say('some a mystery'), c.undos !== Infinity && (c.undos > 1 ? say('{n} undos', {n:c.undos}) : say('one undo'))].filter(Boolean).join(', ')}; },
+  SLOTS:7, started:false, over:false, variant:'levels', undoStack:[],
+  /* lot: ground top and bottom, how strong the lines are; tex: paving; bed: curb, ground, leaves, blossoms */
+  chapters:[
+    {name:'Corner Shop', r1:'#2E7A55', r2:'#144036', g:'#4DA876'},
+    {name:'Market Square', r1:'#9C4B36', r2:'#4B1D26', g:'#CB7752', lot:['#6E6070', '#594D5E', .16], tex:'cobble', bed:['#E6D6C4', '#5E9E4B', '#3F8F46', '#FFB347']},
+    {name:'Train Station', r1:'#2F5F96', r2:'#142D55', g:'#4F8CC8', lot:['#4A5273', '#3A415F', .32]},
+    {name:'Old Town', r1:'#80561F', r2:'#3C2610', g:'#B58638', lot:['#75655B', '#5F5049', .16], tex:'cobble', bed:['#EADCC2', '#6C9A45', '#4B8A3C', '#FF7F9C']},
+    {name:'Ski Lodge', r1:'#2A6C9A', r2:'#113452', g:'#5FA6D2', lot:['#8C9CC0', '#7787AE', .4], tex:'snow', bed:['#C9D6EA', '#EEF5FF', '#4E9A8C', '#E0506A']},
+    {name:'Harbor', r1:'#11707B', r2:'#07323F', g:'#2AA1A8', lot:['#566379', '#455066', .3], tex:'slab', bed:['#DCE4EA', '#4F9A6B', '#2F8A63', '#FFD25C']},
+    {name:'Beach', r1:'#B24E50', r2:'#5A2046', g:'#E6866C', lot:['#A58A68', '#8E7353', .26], tex:'sand', bed:['#F0DFBE', '#79A851', '#4C9A4A', '#FF6F91']},
+    {name:'Campsite', r1:'#4B6D2B', r2:'#203516', g:'#7CA147', lot:['#6F6A5A', '#5A5547', .22], tex:'sand', bed:['#B98C5E', '#5C9A45', '#377F3E', '#FFFFFF']},
+    {name:'Vineyard', r1:'#702B60', r2:'#300F34', g:'#A5508C', lot:['#6D5A66', '#574653', .2], tex:'cobble', bed:['#D9C3A8', '#8A6A4A', '#5E9440', '#A768D8']},
+    {name:'Airport', r1:'#46566F', r2:'#1D2539', g:'#7488A9', lot:['#616A80', '#50586D', .42], tex:'slab', bed:['#E8EAF1', '#63A05A', '#3E8E54', '#FFD25C']},
+    {name:'Fairground', r1:'#A32D6C', r2:'#4B1046', g:'#DC5C98', lot:['#5B4A72', '#483A5E', .28], bed:['#FFE1A8', '#5E9E4B', '#3F8F46', '#FFD25C']},
+    {name:'City Lights', r1:'#2C317E', r2:'#0D0F36', g:'#5058C0', lot:['#3D3B5B', '#2E2C49', .34], bed:['#B9B2CC', '#3F7F58', '#2E7050', '#FFD25C']}
+  ],
+  mechs:{
+    bed:{name:'Flower beds', text:'Cars can\u2019t drive through a flower bed.', art:()=>parkArt(80, 80, bedSVG([0, 1, 2, 3], 2, 2, PK_BED))},
+    mystery:{name:'Mystery cars', text:'A gray car shows its color as soon as its way out is clear.', art:()=>parkArt(39, 90, parkCar(0, 0, true))},
+    gate:{name:'Barrier', text:'The number shows how many more cars have to leave before it opens.', art:()=>parkArt(80, 44, gateSVG(2).replace('<svg ', '<svg width="80" height="40" y="2" ') + parkSign(40, 21, '#FFFFFF', PK_INK, 5))},
+    garage:{name:'Garage', text:'More cars wait inside. When one leaves, the next one rolls out.', art:()=>parkArt(40, 80, garageSVG(3, 0).replace('<svg ', '<svg width="40" height="80" ') + parkSign(20, 64, '#FFFFFF', PK_INK, 3).replace(/r="15"/, 'r="12"').replace(/r="13"/, 'r="10.500"').replace('"17"', '"14"'))},
+    ice:{name:'Frozen cars', text:'The number shows how many more cars have to leave before it thaws.', art:()=>parkArt(48, 98, `<g transform="translate(4.500 4)">${parkCar(5)}${iceSVG(2).replace('<svg ', '<svg width="39" height="90" overflow="visible" ')}${parkSign(19.500, 72, '#E3F6FF', '#1F5F8C', 4)}</g>`)},
+    key:{name:'Key and lock', text:'When the car with the key leaves, the locked cars are free to go.', art:()=>parkArt(90, 96, `<g transform="translate(2 3)">${parkCar(2)}<circle cx="19.500" cy="72" r="15" fill="#7A4B00"/><circle cx="19.500" cy="72" r="13" fill="#FFC83D"/><svg x="9.500" y="62" width="20" height="20">${KEY_SVG}</svg><g transform="translate(47 0)">${parkCar(4)}<circle cx="19.500" cy="72" r="15" fill="#6E0A20"/><circle cx="19.500" cy="72" r="13" fill="#E0294F"/><svg x="9.500" y="62" width="20" height="20">${LOCK_SVG}</svg></g></g>`)},
+    pair:{name:'Linked cars', text:'They leave side by side, so both need a clear way out.', art:()=>parkArt(92, 96, `<g transform="translate(2 3)">${parkCar(7)}<g transform="translate(49 0)">${parkCar(6)}</g>${TIE_SVG.replace('<svg ', '<svg x="27" y="22" width="34" height="64" ')}</g>`)}
+  },
+  levelSeed(L){ return parkLevel(L).seed || 104729*L + 4242; },
+  levelInfo(L){ const c = parkLevel(L); return {has:c.has, hard:c.hard, desc:[say('{n} cars', {n:c.N}), c.undos !== Infinity && say('{n} undos', {n:c.undos})].filter(Boolean).join(', ')}; },
+  /* the rules, plus what is special about the level at hand */
+  set how(v){ this.rulesText = v; }, get how(){ return this.rulesText.concat(this.st && this.st.walls ? parkLevel(this.lvl).has.map(k=>say(this.mechs[k].name) + ': ' + say(this.mechs[k].text)) : []); },
   statKey(){ return 'parking:' + this.variant; },
   mount(stage){
     this.stage = stage; this.carEls = new Map();
     const w = this.root = document.createElement('div'); w.className = 'pk';
     w.innerHTML = '<div class="pk-slots" aria-label="' + say('Pickup row') + '"></div><div class="pk-lot" role="group" aria-label="' + say('Parking lot') + '"></div>';
     stage.appendChild(w); this.slotsEl = w.children[0]; this.lotEl = w.children[1];
-    this.lotEl.addEventListener('click', e=>{ const c = e.target.closest('.car'); if(c) this.tapCar(+c.dataset.id); });
+    this.lotEl.addEventListener('click', e=>{ const c = e.target.closest('.car'), g = e.target.closest('.pk-gar'); if(c) this.tapCar(+c.dataset.id); else if(g) this.tapGarage(+g.dataset.g, g); });
   },
-  unmount(){ clearTimeout(this.clrT); this.root.remove(); this.carEls.clear(); },
+  unmount(){ clearTimeout(this.clrT); this.next = null; this.root.remove(); this.carEls.clear(); },
   path(car, C, R){
     const out = [], {x, y, len, dir} = car;
     if(dir === 'U') for(let yy=y-1;yy>=0;yy--) out.push(yy*C + x);
@@ -2483,108 +2637,188 @@ const parking = {
     return out;
   },
   cells(car, C){ const v = car.dir === 'U' || car.dir === 'D', out = []; for(let i=0;i<car.len;i++) out.push(v ? (car.y+i)*C + car.x : car.y*C + car.x + i); return out; },
-  layout(v){
-    const {C, R, N, truck, pickN} = PARK[v];
-    let best = null;
-    for(let att=0; att<80; att++){
-      const occ = new Array(C*R).fill(-1), cars = [];
-      // Each new car must have a clear way out (so the lot is always solvable), and among a few
-      // such spots we take the one that blocks the most cars already parked, building longer chains.
-      const paths = [];
-      for(let t=0; t<60 && cars.length<N; t++){
-        let pick = null, ps = -1, found = 0;
-        for(let s=0; s<500 && found<pickN; s++){
-          const len = Math.random() < truck ? 3 : 2, dir = 'UDLR'[Math.random()*4|0], vert = dir === 'U' || dir === 'D';
-          const w = vert ? 1 : len, h = vert ? len : 1, x = Math.random()*(C-w+1)|0, y = Math.random()*(R-h+1)|0;
-          const car = {x, y, len, dir}, cs = this.cells(car, C);
-          if(cs.some(k=>occ[k] >= 0) || this.path(car, C, R).some(k=>occ[k] >= 0)) continue;
-          found++;
-          const set = new Set(cs), score = paths.reduce((a, p)=>a + (p.some(k=>set.has(k)) ? 1 : 0), 0) + Math.random()*.5;
-          if(score > ps){ ps = score; pick = car; }
-        }
-        if(!pick) continue;
-        const cs = this.cells(pick, C);
-        pick.id = cars.length; cs.forEach(k=>occ[k] = pick.id); cars.push(pick); paths.push(this.path(pick, C, R));
+  /* A lot is built backwards: every car that is added has a clear way out past those already there, so it can leave before them.
+     The last one added is the first to go, and that order always solves the lot. */
+  lot(c){
+    const {C, R, N} = c, occ = new Array(C*R).fill(-1), cars = [], garages = [], lo = new Array(C*R).fill(0), hi = new Array(C*R).fill(0), keep = new Set();
+    c.walls.forEach(k=>occ[k] = BED); c.gates.forEach((g, i)=>g.cells.forEach(k=>occ[k] = GATE + i));
+    const clear = (car, after)=>this.path(car, C, R).every(k=>occ[k] < 0 || (occ[k] >= GATE && after < N - c.gates[occ[k] - GATE].n));
+    const fits = cs=>cs.every(k=>occ[k] < 0 && !keep.has(k));
+    /* how many cars something on these squares would hold up; those that could still leave count for more */
+    const knots = cs=>{ let a = 0, b = 0; for(const k of cs){ a |= lo[k]; b |= hi[k]; } return (bits(a) + bits(b))*.4 + (bits(a & fa) + bits(b & fb))*2; };
+    let fa = 0, fb = 0;   /* the cars that nothing holds up yet */
+    const spot = len=>{ const dir = 'UDLR'[Math.random()*4|0], v = dir === 'U' || dir === 'D'; return {x:Math.random()*(C - (v ? 1 : len) + 1)|0, y:Math.random()*(R - (v ? len : 1) + 1)|0, len, dir}; };
+    const add = car=>{
+      car.id = cars.length; cars.push(car); const cs = this.cells(car, C); for(const k of cs){ occ[k] = car.id; fa &= ~lo[k]; fb &= ~hi[k]; }
+      if(car.id < 32) fa |= 1 << car.id; else fb |= 1 << car.id - 32;
+      for(const k of this.path(car, C, R)) if(car.id < 32) lo[k] |= 1 << car.id; else hi[k] |= 1 << car.id - 32;
+    };
+    /* of a few possible places take the one in the way of the most cars */
+    const best = (tries, n, make)=>{
+      let pick = null, top = -1;
+      for(let t=0, found=0; t<tries && found<n; t++){
+        const m = make(); if(!m) continue;
+        found++; const s = m.score + Math.random()*.5; if(s > top){ top = s; pick = m; }
       }
-      if(cars.length === N) return cars;
-      if(!best || cars.length > best.length) best = cars;
+      return pick;
+    };
+    const homes = c.homes.map((n, i)=>({n, at:Math.random()*N*.3 + i*2|0})), ties = []; for(let i=0;i<c.tie;i++) ties.push(N*(.1 + .8*(i + Math.random())/c.tie)|0);
+    let inside = 0;
+    while(cars.length < N){
+      const i = cars.length;
+      if(inside && (N - i <= inside || Math.random() < .35)){
+        const g = garages.find(x=>x.left), {x, y, len, dir} = g; add({x, y, len, dir, g:garages.indexOf(g)});
+        inside--; if(!--g.left) this.path(g, C, R).forEach(k=>keep.delete(k));
+      } else if(homes.length && homes[0].at <= i){
+        /* a garage stands with its back to the edge or to a flower bed */
+        const {n} = homes.shift(), g = best(400, 6, ()=>{
+          const s = spot(2), rear = this.rear(s, C, R), body = rear.slice(0, 2), back = rear[2], way = this.path(s, C, R); if(body.length < 2) return null;
+          return fits(this.cells(s, C)) && fits(body) && !body.some(k=>lo[k] || hi[k]) && (back == null || occ[back] === BED) && way.length > 1 && way.every(k=>occ[k] < 0) ? {s, body, score:Math.min(way.length, 5)} : null;
+        });
+        if(!g || i + inside + n > N) return null;
+        g.body.forEach(k=>occ[k] = GARAGE + garages.length);
+        garages.push({...g.s, left:n - 1}); inside += n - 1; add({...g.s, g:garages.length - 1}); if(n > 1) this.path(g.s, C, R).forEach(k=>keep.add(k));
+      } else if(ties.length && ties[0] <= i && N - i - inside > 1){
+        ties.shift();
+        const p = best(500, c.pickN, ()=>{
+          const a = spot(2), v = a.dir === 'U' || a.dir === 'D', b = {...a, x:a.x + (v ? 1 : 0), y:a.y + (v ? 0 : 1)}; if(b.x >= C || b.y >= R) return null;
+          const cs = this.cells(a, C).concat(this.cells(b, C));
+          return fits(cs) && clear(a, i + 1) && clear(b, i + 1) ? {a, b, score:knots(cs)} : null;
+        });
+        if(!p) return null;
+        p.a.tie = i + 1; p.b.tie = i; add(p.a); add(p.b);
+      } else {
+        const p = best(500, c.pickN, ()=>{
+          const s = spot(Math.random() < c.truck ? 3 : 2), cs = this.cells(s, C);
+          if(!fits(cs) || !clear(s, i)) return null;
+          /* early cars rather look across the lot, where others can get in their way */
+          const way = this.path(s, C, R); return {s, score:knots(cs) + way.length*.8*(1 - i/N) + (way.some(k=>occ[k] >= GATE) ? 2 : 0)};
+        });
+        if(!p) return null;
+        add(p.s);
+      }
     }
-    return best.slice(0, best.length - best.length % 3);
+    if(homes.length || ties.length) return null;
+    const st = {C, R, cars, walls:c.walls, gates:c.gates.map(g=>({n:g.n, cells:g.cells})), garages:garages.map(({x, y, dir})=>({x, y, dir}))};
+    return this.dress(st, c, this.paint(st, c)) ? st : null;
   },
-  paint(cars, v){
-    // Exit order is the reverse of placement. Colors come in triples, with at most `open` triples
-    // in progress at once, so that order always fits in the pickup row.
-    const {P, open:maxOpen} = PARK[v], order = cars.slice().reverse(), T = cars.length/3, triples = [];
-    for(let t=0;t<T;t++) triples.push(t < P ? t : Math.random()*P|0);
-    shuffle(triples);
-    const open = []; let next = 0, k = 0;
-    while(k < order.length){
-      while(open.length < maxOpen && next < T) open.push({c:triples[next++], left:3});
-      const o = open[Math.random()*open.length|0]; order[k++].c = o.c;
-      if(!--o.left) open.splice(open.indexOf(o), 1);
+  /* the squares behind a car, nearest first; a garage takes up the first two */
+  rear(car, C, R){ return this.path({...car, dir:{U:'D', D:'U', L:'R', R:'L'}[car.dir]}, C, R); },
+  /* The colors: first an order in which all cars can leave, either any one or (q) one that digs along the chains, so that the cars standing
+     free from the start belong to later sets. Along it colors come in threes with at most `open` sets begun at once, which always fits the pickup row. */
+  paint(st, c){
+    const T = st.cars.length/3, sets = [], open = [], turn = []; let next = 0, left = this.moves(st), a = 0, b = 0, gone = 0;
+    for(let t=0;t<T;t++) sets.push(t < c.P ? t : Math.random()*c.P|0);
+    shuffle(sets);
+    while(left.length){
+      const free = left.filter(u=>!(u.a & ~a) && !(u.b & ~b) && gone >= u.need); let u = anyOf(free);
+      for(const f of free) if(f.at == null) f.at = gone + Math.random();
+      if(Math.random() < c.dig) for(const f of free) if(f.at > u.at) u = f;
+      a |= u.la; b |= u.lb; left = left.filter(x=>x !== u);
+      for(const i of u.ids){
+        turn[i] = gone++;
+        while(open.length < c.open && next < T) open.push({c:sets[next++], left:3});
+        const o = anyOf(open); st.cars[i].c = o.c; if(!--o.left) open.splice(open.indexOf(o), 1);
+      }
     }
+    return turn;
   },
-  rollout(cars, C, R){
-    // A sensible player: always drive out a free car whose color already has the most cars waiting.
-    const alive = new Set(cars.map(c=>c.id)), occ = new Array(C*R).fill(-1), cnt = {};
-    cars.forEach(c=>this.cells(c, C).forEach(k=>occ[k] = c.id));
-    let waiting = 0;
-    while(alive.size){
-      const free = cars.filter(c=>alive.has(c.id) && this.path(c, C, R).every(k=>occ[k] < 0));
-      let top = -1, pick = [];
-      for(const c of free){ const n = cnt[c.c] || 0; if(n > top){ top = n; pick = [c]; } else if(n === top) pick.push(c); }
-      const car = pick[Math.random()*pick.length|0];
-      alive.delete(car.id); this.cells(car, C).forEach(k=>occ[k] = -1);
-      cnt[car.c] = (cnt[car.c] || 0) + 1; waiting++;
-      if(cnt[car.c] === 3){ cnt[car.c] = 0; waiting -= 3; }
-      if(waiting >= this.SLOTS) return false;
+  /* keys, ice and mystery cars. A car thaws at the latest when its turn comes in the order that solves the lot. */
+  dress(st, c, turns){
+    const cars = st.cars, N = cars.length, need = [];
+    const measure = ()=>{   /* how many cars have to leave before this one can */
+      const m = this.rules(st), a = [], b = [];
+      for(let i=N-1;i>=0;i--){ a[i] = m[i].a; b[i] = m[i].b; for(let j=i+1;j<N;j++) if(j < 32 ? m[i].a >>> j & 1 : m[i].b >>> j - 32 & 1){ a[i] |= a[j]; b[i] |= b[j]; } need[i] = Math.max(m[i].need, bits(a[i]) + bits(b[i])); }
+      return (i, j)=>j < 32 ? a[i] >>> j & 1 : b[i] >>> j - 32 & 1;
+    };
+    const turn = x=>turns[x.id], plain = x=>x.g == null && x.tie == null && !x.key && !x.lock && !x.ice;
+    const some = (list, by)=>{ let r = null; for(let i=0;i<4;i++){ const x = anyOf(list); if(!r || by(x) > by(r)) r = x; } return r; };
+    let after = measure();
+    if(c.lock){
+      const ks = cars.filter(x=>plain(x) && turn(x) >= N*.12 && turn(x) <= N*.5); if(!ks.length) return false;
+      const key = some(ks, x=>need[x.id]); key.key = 1;
+      for(let i=0;i<c.lock;i++){ const ls = cars.filter(x=>plain(x) && turn(x) > turn(key) && !after(x.id, key.id)); if(!ls.length) return false; some(ls, x=>-need[x.id]).lock = 1; }
+      after = measure();
+    }
+    for(let i=0;i<c.ice;i++){
+      const from = x=>Math.max(3, need[x.id] + 1), is = cars.filter(x=>plain(x) && turn(x) >= from(x)); if(!is.length) return false;
+      const x = some(is, y=>-need[y.id]), n = from(x); x.ice = n + Math.random()*(Math.min(turn(x), n + 9) - n + 1)|0;
+    }
+    if(c.hide){
+      measure(); let n = 0;
+      for(const x of cars) if(plain(x) && need[x.id] && Math.random() < c.hide){ x.hid = true; n++; }
+      if(n < 2) return false;
     }
     return true;
   },
-  gen(v){
-    const cfg = PARK[v], t0 = performance.now();
-    if(cfg.rate != null) return this.genLevel(cfg, v);
-    let best = null, bestRate = 2;
-    // Score = how often a sensible player wins, plus how many cars can leave right away. Lower is harder.
-    do {
-      const cars = this.layout(v);
-      const occ = new Array(cfg.C*cfg.R).fill(-1); cars.forEach(c=>this.cells(c, cfg.C).forEach(k=>occ[k] = c.id));
-      const freeNow = cars.filter(c=>this.path(c, cfg.C, cfg.R).every(k=>occ[k] < 0)).length;
-      for(let p=0; p<4; p++){
-        this.paint(cars, v);
-        let wins = 0; for(let r=0;r<16;r++) if(this.rollout(cars, cfg.C, cfg.R)) wins++;
-        const rate = wins/16 + (cfg.aim < 1 ? freeNow*.025 : 0);
-        if(rate < bestRate){ bestRate = rate; best = cars.map(c=>({...c})); }
-        if(bestRate <= cfg.aim) break;
-      }
-    } while(bestRate > cfg.aim && performance.now() - t0 < 500);
-    return best.map(c=>({...c, gone:false}));
+  /* What every car waits for: a, b = the cars that have to be gone (one bit each), need = how many have to be gone in all.
+     Each car that leaves only ever helps the others, so some car can always move until the lot is empty. */
+  rules(st){
+    const {C, R, cars} = st, S = C*R, lo = new Array(S).fill(0), hi = new Array(S).fill(0), need = new Array(S).fill(0), out = [];
+    for(const c of cars) for(const k of this.cells(c, C)) if(c.id < 32) lo[k] |= 1 << c.id; else hi[k] |= 1 << c.id - 32;
+    for(const g of st.gates || []) for(const k of g.cells) need[k] = g.n;
+    const key = cars.find(c=>c.key);
+    for(const c of cars){
+      const m = out[c.id] = {a:0, b:0, need:c.ice || 0}, on = x=>{ if(x.id < 32) m.a |= 1 << x.id; else m.b |= 1 << x.id - 32; };
+      for(const k of this.path(c, C, R)){ m.a |= lo[k]; m.b |= hi[k]; m.need = Math.max(m.need, need[k]); }
+      if(c.g != null) cars.forEach(x=>{ if(x.g === c.g && x.id > c.id) on(x); });
+      if(c.lock && key) on(key);
+    }
+    return out;
   },
-  /* a level: of a fixed number of candidates (so it is the same puzzle on every device) take the one closest to the wanted difficulty */
-  genLevel(cfg, v){
-    let best = null, off = 9;
-    for(let k=0;k<12 && off > .04;k++){
-      const cars = this.layout(v);
-      for(let p=0;p<4 && off > .04;p++){
-        this.paint(cars, v);
-        let wins = 0; for(let r=0;r<40;r++) if(this.rollout(cars, cfg.C, cfg.R)) wins++;
-        const d = wins ? Math.abs(wins/40 - cfg.rate) : 2; if(d < off){ off = d; best = cars.map(c=>({...c, gone:false})); }
+  /* the moves of a lot: single cars, and linked cars as one */
+  moves(st){
+    const m = this.rules(st), out = [];
+    for(const c of st.cars){
+      if(c.tie == null) out.push({id:c.id, ids:[c.id], cs:[c.c], n:1, ...m[c.id], la:c.id < 32 ? 1 << c.id : 0, lb:c.id < 32 ? 0 : 1 << c.id - 32});
+      else if(c.tie > c.id){
+        const p = m[c.id], q = m[c.tie], la = (c.id < 32 ? 1 << c.id : 0) | (c.tie < 32 ? 1 << c.tie : 0), lb = (c.id < 32 ? 0 : 1 << c.id - 32) | (c.tie < 32 ? 0 : 1 << c.tie - 32);
+        out.push({id:c.id, ids:[c.id, c.tie], cs:[c.c, st.cars.find(x=>x.id === c.tie).c], n:2, a:(p.a | q.a) & ~la, b:(p.b | q.b) & ~lb, need:Math.max(p.need, q.need), la, lb});
       }
     }
-    return best;
+    return out;
+  },
+  /* what waits in the pickup row after a move */
+  park(cnt, u){ let d = 0; for(const c of u.cs){ if(++cnt[c] === 3){ cnt[c] = 0; d -= 2; } else d++; } return d; },
+  /* How good a move looks to somebody who plays sensibly but does not calculate: finish a set, then go on with a color that is waiting
+     and has more cars free, then a color with three cars free, then whatever sets other cars free. */
+  look(u, cnt, avail){ let s = 0; for(const c of u.cs){ const w = cnt[c], a = avail[c]; s += w === 2 ? 100 : w + a >= 3 ? 50 + w*10 : w ? 22 : a*5; } return s/u.n; },
+  /* one game of that player; true if the lot ends up empty */
+  trial(ms){
+    let a = 0, b = 0, gone = 0, wait = 0, left = ms; const cnt = new Array(9).fill(0);
+    while(left.length){
+      const free = left.filter(u=>!(u.a & ~a) && !(u.b & ~b) && gone >= u.need), avail = new Array(9).fill(0); let pick = null, top = -1;
+      for(const u of free) for(const c of u.cs) avail[c]++;
+      for(const u of free){
+        let s = this.look(u, cnt, avail) + Math.random()*12;
+        for(const v of left) if((v.a & ~a & u.la || v.b & ~b & u.lb) && !(v.a & ~(a | u.la)) && !(v.b & ~(b | u.lb))) s += 4;
+        if(s > top){ top = s; pick = u; }
+      }
+      a |= pick.la; b |= pick.lb; gone += pick.n; wait += this.park(cnt, pick); if(wait >= this.SLOTS) return false;
+      left = left.filter(u=>u !== pick);
+    }
+    return true;
+  },
+  /* the lot of a level. For the designed levels the seed decides; later ones take the best of a few by their simulated difficulty. */
+  gen(L){
+    const c = parkLevel(L); let best = null, off = 9;
+    for(let t=0, k=0; t<60 && k<(L > PARK.length ? 4 : 1); t++){
+      const st = this.lot(c); if(!st) continue;
+      k++; if(L <= PARK.length) return st;
+      const ms = this.moves(st); let w = 0; for(let i=0;i<16;i++) if(this.trial(ms)) w++;
+      const d = Math.abs(w/16 - (c.hard ? .1 : .3)); if(d < off){ off = d; best = st; }
+    }
+    return best || this.lot({...c, C:9, R:12, N:27, homes:[], walls:[], gates:[], ice:0, lock:0, tie:0, hide:0, pickN:1});
   },
   newGame(v){
-    this.variant = v; this.lvl = Levels.sel('parking'); const {C, R} = PARK[v];
-    this.st = {C, R, cars:this.gen(v), slots:[], moves:0, undos:PARK[v].undos === Infinity ? -1 : PARK[v].undos};
-    /* mystery cars: their color stays hidden until they have a clear way out */
-    const hide = PARK[v].hide || 0;
-    if(hide){ const occ = this.occ(); this.st.cars.forEach(c=>{ if(!this.path(c, C, R).every(k=>occ[k] < 0) && Math.random() < hide) c.hid = true; }); }
-    this.undoStack = []; this.started = false; this.over = false; this.busy = false; this.build();
+    this.variant = v; this.lvl = Levels.sel('parking'); const u = parkLevel(this.lvl).undos;
+    this.st = {...this.gen(this.lvl), slots:[], moves:0, undos:u === Infinity ? -1 : u};
+    this.undoStack = []; this.started = false; this.over = false; this.busy = false; this.next = null; this.build();
   },
   serialize(){ return {st:this.clean(), undo:this.undoStack.slice(-30)}; },
   clean(){ const s = JSON.parse(JSON.stringify(this.st)); s.slots = s.slots.filter(x=>!x.clr).map(x=>({c:x.c})); return s; },
   restore(d){ this.lvl = Levels.sel('parking');
-    this.st = d.st; this.undoStack = d.undo || []; this.started = true; this.over = false; this.busy = false;
+    this.st = d.st; this.undoStack = d.undo || []; this.started = true; this.over = false; this.busy = false; this.next = null;
     /* a set of three that was completed just as the game was closed */
     const cnt = {}; this.st.slots.forEach(x=>cnt[x.c] = (cnt[x.c] || 0) + 1);
     for(const c in cnt){ let rm = cnt[c] - cnt[c] % 3; this.st.slots = this.st.slots.filter(x=>!(String(x.c) === c && rm-- > 0)); }
@@ -2600,10 +2834,29 @@ const parking = {
     this.root.classList.toggle('wide', wide);
     this.cs = cs; this.slotS = slotS;
     this.root.style.setProperty('--cs', cs + 'px'); this.root.style.setProperty('--ss', slotS + 'px');
-    const lot = this.lotEl; lot.style.width = st.C*cs + 'px'; lot.style.height = st.R*cs + 'px';
-    lot.innerHTML = ''; this.carEls.clear();
-    for(const car of st.cars){ if(car.gone) continue; lot.appendChild(this.carEl(car)); }
-    this.renderSlots();
+    const lot = this.lotEl, ch = Levels.chapter(this, this.lvl), [g1, g2, line] = ch.lot || PK_LOT; lot.style.width = st.C*cs + 'px'; lot.style.height = st.R*cs + 'px';
+    lot.dataset.tex = ch.tex || ''; lot.style.setProperty('--g1', g1); lot.style.setProperty('--g2', g2); lot.style.setProperty('--ln', line);
+    lot.innerHTML = st.walls && st.walls.length ? `<svg class="pk-bed" viewBox="0 0 ${st.C*40} ${st.R*40}" aria-hidden="true">${bedSVG(st.walls, st.C, st.R, ch.bed || PK_BED)}</svg>` : ''; this.carEls.clear();
+    for(const car of st.cars) if(!car.gone && !this.inside(car)) lot.appendChild(this.carEl(car));
+    (st.garages || []).forEach((g, i)=>{
+      const el = document.createElement('button'), v = g.dir === 'U' || g.dir === 'D'; el.className = 'pk-gar'; el.dataset.g = i;
+      const back = {U:[.5, 3], D:[.5, -1], L:[3, .5], R:[-1, .5]}[g.dir];   /* the middle of its two squares, seen from the car in front */
+      el.style.transform = `translate(${(g.x + back[0] - .5)*cs}px,${(g.y + back[1] - 1)*cs}px) rotate(${ROT[g.dir]}deg)`; lot.appendChild(el); this.fillGarage(i, el);
+    });
+    (st.gates || []).forEach(g=>{
+      const C = st.C, k = g.cells[0], n = g.cells.length, v = n > 1 && g.cells[1] - k === C, el = document.createElement('div'); el.className = 'pk-gate'; el.setAttribute('role', 'img');
+      el.style.width = n*cs + 'px'; el.style.transform = `translate(${(k % C + (v ? .5 : n/2))*cs - n*cs/2}px,${((k/C|0) + (v ? n/2 : .5))*cs - cs/2}px) rotate(${v ? 90 : 0}deg)`; el.style.setProperty('--un', v ? '-90deg' : '0deg');
+      el.innerHTML = gateSVG(n) + '<b class="pk-tag"></b>'; lot.appendChild(el);
+    });
+    this.count(); this.renderSlots();
+  },
+  gone(){ let n = 0; for(const c of this.st.cars) if(c.gone) n++; return n; },
+  /* still in the garage, behind another car */
+  inside(car){ return car.g != null && this.st.cars.some(c=>c.g === car.g && c.id > car.id && !c.gone); },
+  fillGarage(i, el){
+    const list = this.st.cars.filter(c=>c.g === i && !c.gone && this.inside(c)), n = list.length, nx = n ? list.reduce((a, c)=>c.id > a.id ? c : a) : null, g = this.st.garages[i];
+    el.innerHTML = garageSVG(nx ? nx.c : null, ROT[g.dir]) + (n ? `<b class="pk-tag" style="--un:${-ROT[g.dir]}deg">${n}</b>` : '');
+    el.setAttribute('aria-label', n ? say('garage, {n} inside, next: {s}', {n, s:say(SYM_NAME[nx.c])}) : say('empty garage'));
   },
   carEl(car){
     const cs = this.cs, vert = car.dir === 'U' || car.dir === 'D';
@@ -2611,10 +2864,35 @@ const parking = {
     const w = cs*.78, h = car.len*cs - cs*.2, cx = (car.x + wc/2)*cs, cy = (car.y + hc/2)*cs;
     const el = document.createElement('button'); el.className = 'car'; el.dataset.id = car.id;
     el.style.width = w + 'px'; el.style.height = h + 'px';
-    el.style.transform = `translate(${cx - w/2}px,${cy - h/2}px) rotate(${ROT[car.dir]}deg)`;
+    el.style.transform = `translate(${cx - w/2}px,${cy - h/2}px) rotate(${ROT[car.dir]}deg)`; el.style.setProperty('--un', -ROT[car.dir] + 'deg');
     el.setAttribute('aria-label', carName(car));
-    el.innerHTML = `<span class="car-b">${carSVG(car.c, car.len, ROT[car.dir], null, car.hid)}</span>`;
+    let more = '';
+    if(car.ice) more = iceSVG(car.len) + '<b class="pk-tag ice"></b>';
+    else if(car.key) more = `<b class="pk-tag key">${KEY_SVG}</b>`;
+    else if(car.lock) more = `<b class="pk-tag lock">${LOCK_SVG}</b>`;
+    else if(car.tie > car.id){ more = TIE_SVG; el.classList.add('tied', car.dir === 'U' || car.dir === 'R' ? 'rt' : 'lf'); }
+    el.innerHTML = `<span class="car-b">${carSVG(car.c, car.len, ROT[car.dir], null, car.hid)}${more}</span>`;
     this.carEls.set(car.id, el); return el;
+  },
+  /* the numbers on ice and barriers; what has come down to nothing gives way */
+  count(){
+    const st = this.st, gone = this.gone(), tags = this.lotEl.querySelectorAll('.pk-gate:not(.up)');
+    const set = (t, n)=>{ if(t.textContent === String(n)) return; const bump = t.textContent !== ''; t.textContent = n; if(bump){ t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump'); } };
+    const later = (el, ms)=>reduced() ? el.remove() : setTimeout(()=>el.remove(), ms);
+    for(const c of st.cars){
+      const el = c.gone || !c.ice ? null : this.carEls.get(c.id); if(!el) continue;
+      const t = el.querySelector('.pk-tag');
+      if(c.ice > gone){ set(t, c.ice - gone); continue; }
+      delete c.ice; el.setAttribute('aria-label', carName(c));
+      const ice = el.querySelector('.car-ice'); ice.classList.add('off'); t.remove(); later(ice, 420);
+      burstEl(el, {n:12, r:this.cs*1.1, colors:['#FFFFFF', '#BDEBFF', '#7CCBF2']});
+    }
+    (st.gates || []).forEach((g, i)=>{
+      const el = tags[i]; if(!el) return;
+      if(g.n > gone){ set(el.querySelector('.pk-tag'), g.n - gone); el.setAttribute('aria-label', g.n - gone > 1 ? say('barrier, opens after {n} more cars', {n:g.n - gone}) : say('barrier, opens after one more car')); }
+      else { el.classList.add('up'); later(el, 520); Sfx.play('pop'); }
+    });
+    if(st.gates) st.gates = st.gates.filter(g=>g.n > gone);
   },
   renderSlots(){
     const box = this.slotsEl; box.innerHTML = '';
@@ -2625,40 +2903,56 @@ const parking = {
       box.appendChild(s);
     }
   },
-  occ(){ const st = this.st, o = new Array(st.C*st.R).fill(-1); for(const c of st.cars) if(!c.gone) this.cells(c, st.C).forEach(k=>o[k] = c.id); return o; },
-  tapCar(id){
+  /* what stands on each square: a car's number, one of BED, GARAGE, GATE, or -1 for nothing */
+  occ(){
+    const st = this.st, o = new Array(st.C*st.R).fill(-1); (st.walls || []).forEach(k=>o[k] = BED);
+    (st.garages || []).forEach((g, i)=>this.rear({...g, len:2}, st.C, st.R).slice(0, 2).forEach(k=>o[k] = GARAGE + i)); (st.gates || []).forEach((g, i)=>g.cells.forEach(k=>o[k] = GATE + i));
+    for(const c of st.cars) if(!c.gone) this.cells(c, st.C).forEach(k=>{ if(!(o[k] >= 0 && c.id < o[k])) o[k] = c.id; }); return o;
+  },
+  shake(el){ el.animate([{rotate:'0deg'}, {rotate:'-5deg'}, {rotate:'5deg'}, {rotate:'0deg'}], {duration:reduced() ? 1 : 260}); if(navigator.vibrate) navigator.vibrate(15); },
+  tapGarage(i, el){
     if(this.over || this.busy) return;
-    const st = this.st, car = st.cars.find(c=>c.id === id); if(!car || car.gone) return;
-    const occ = this.occ(); let steps = 0, blocked = -1;
-    for(const k of this.path(car, st.C, st.R)){ if(occ[k] >= 0){ blocked = occ[k]; break; } steps++; }
-    const body = this.carEls.get(id).firstChild, cs = this.cs;
-    if(blocked >= 0){
-      const d = steps*cs + cs*.12;
-      body.animate([{transform:'translateY(0)'}, {transform:`translateY(${-d}px)`, offset:.45}, {transform:'translateY(0)'}], {duration:240 + steps*70, easing:'ease-in-out'});
-      const bEl = this.carEls.get(blocked); if(bEl){ bEl.firstChild.animate([{rotate:'0deg'}, {rotate:'-5deg'}, {rotate:'5deg'}, {rotate:'0deg'}], {duration:260, delay:120 + steps*35}); }
+    const g = el.firstChild; this.shake(g); Shell.toast(this.st.cars.some(c=>c.g === i && !c.gone && this.inside(c)) ? 'This car rolls out once the one in front has left.' : 'This garage is empty.');
+  },
+  tapCar(id){
+    if(this.over) return;
+    if(this.busy){ this.next = id; return; }   /* a tap while another car is still driving counts right after */
+    const st = this.st, car = st.cars.find(c=>c.id === id); if(!car || car.gone || !this.carEls.get(id)) return;
+    const quick = reduced() ? .01 : 1, cs = this.cs, body = c=>this.carEls.get(c.id).firstChild;
+    if(car.ice){ const n = car.ice - this.gone(); this.shake(body(car)); Shell.toast(n > 1 ? say('Frozen until {n} more cars have left.', {n}) : 'Frozen until one more car has left.'); return; }
+    if(car.lock){ const k = st.cars.find(c=>c.key && !c.gone); this.shake(body(car)); if(k) this.shake(body(k)); Shell.toast('Locked. The car with the key has to leave first.'); return; }
+    const occ = this.occ(), team = car.tie == null ? [car] : [car, st.cars.find(c=>c.id === car.tie)];
+    const way = c=>{ let steps = 0; for(const k of this.path(c, st.C, st.R)){ if(occ[k] >= 0) return {steps, by:occ[k]}; steps++; } return {steps, by:-1}; };
+    const ways = team.map(way), stop = ways.filter(w=>w.by >= 0).reduce((a, w)=>!a || w.steps < a.steps ? w : a, null);
+    if(stop){
+      const {steps, by} = stop, d = steps*cs + cs*.12;
+      for(const c of team) body(c).animate([{transform:'translateY(0)'}, {transform:`translateY(${-d}px)`, offset:.45}, {transform:'translateY(0)'}], {duration:(240 + steps*70)*quick, easing:'ease-in-out'});
+      const hit = by < BED ? this.carEls.get(by).firstChild : by >= GATE ? this.lotEl.querySelectorAll('.pk-gate:not(.up)')[by - GATE].firstChild : null, a = by < BED ? 5 : 1.500;
+      if(hit) hit.animate([{rotate:'0deg'}, {rotate:-a + 'deg'}, {rotate:a + 'deg'}, {rotate:'0deg'}], {duration:260*quick, delay:(120 + steps*35)*quick});
       if(navigator.vibrate) navigator.vibrate(15);
+      if(by >= GATE){ const n = st.gates[by - GATE].n - this.gone(); Shell.toast(n > 1 ? say('The barrier opens after {n} more cars.', {n}) : 'The barrier opens after one more car.'); }
+      else if(team[1] && ways[0].by < 0) Shell.toast('Linked cars leave together. Both need a clear way.');
       return;
     }
     this.undoStack.push(JSON.stringify(this.clean())); if(this.undoStack.length > 100) this.undoStack.shift();
     if(!this.started){ this.started = true; Shell.started(this); }
     st.moves++; this.busy = true;
-    const dist = (steps + car.len + .6)*cs;
-    const anim = body.animate([{transform:'translateY(0)'}, {transform:`translateY(${-dist}px)`}], {duration:240 + steps*45, easing:'cubic-bezier(.5,0,.9,.6)', fill:'forwards'});
-    car.gone = true;
-    this.reveal();
-    /* reserved straight away, so leaving the game mid-drive can never lose the car */
-    const ent = {c:car.c, pend:true}; st.slots.push(ent);
+    const steps = Math.max(...ways.map(w=>w.steps)), dist = (steps + car.len + .6)*cs;
+    const anims = team.map(c=>body(c).animate([{transform:'translateY(0)'}, {transform:`translateY(${-dist}px)`}], {duration:(240 + steps*45)*quick, easing:'cubic-bezier(.5,0,.9,.6)', fill:'forwards'}));
+    /* reserved straight away, so leaving the game mid-drive can never lose a car */
+    const ents = team.map(c=>{ c.gone = true; const e = {c:c.c, pend:true}; st.slots.push(e); return e; });
+    this.after(team);
     const arrive = ()=>{
       if(current !== this || this.st !== st) return;
-      const el = this.carEls.get(id); if(el){ el.remove(); this.carEls.delete(id); }
+      for(const c of team){ const el = this.carEls.get(c.id); if(el){ el.remove(); this.carEls.delete(c.id); } }
       this.busy = false;
-      delete ent.pend; ent.fresh = true;
-      const live = st.slots.filter(x=>!x.clr), same = live.filter(x=>x.c === car.c);
-      if(same.length >= 3) same.slice(0, 3).forEach(x=>x.clr = true);
+      ents.forEach(e=>{ delete e.pend; e.fresh = true; });
+      let full = 0;
+      for(const c of new Set(team.map(x=>x.c))){ const same = st.slots.filter(x=>!x.clr && x.c === c); if(same.length >= 3){ full++; same.slice(0, 3).forEach(x=>x.clr = true); } }
       this.renderSlots(); Shell.changed();
-      if(same.length >= 3){
+      if(full){
         const idx = st.slots.map((x, k)=>x.clr ? k : -1).filter(k=>k >= 0), kids = this.slotsEl.children;
-        setTimeout(()=>idx.forEach(k=>burstEl(kids[k], {n:7, r:30, colors:[CARC[car.c], '#FFFFFF', '#FFC83D']})), 140);
+        setTimeout(()=>idx.forEach(k=>kids[k] && burstEl(kids[k], {n:7, r:30, colors:[CARC[st.slots[k] ? st.slots[k].c : car.c], '#FFFFFF', '#FFC83D']})), 140);
         if(navigator.vibrate) navigator.vibrate(18);
       }
       if(st.slots.some(x=>x.clr)){
@@ -2666,8 +2960,24 @@ const parking = {
         this.clrT = setTimeout(()=>{ st.slots = st.slots.filter(x=>!x.clr); this.renderSlots(); this.check(); Shell.changed(); }, 320);
       }
       this.check();
+      const n = this.next; this.next = null; if(n != null) this.tapCar(n);
     };
-    anim.onfinish = arrive;
+    anims[0].onfinish = arrive;
+  },
+  /* what a departure sets in motion: ice and barriers count down, locks open, garages send the next car, mystery cars show their color */
+  after(team){
+    const st = this.st; this.count();
+    if(team.some(c=>c.key)) for(const c of st.cars) if(c.lock){
+      delete c.lock; const el = this.carEls.get(c.id); if(!el) continue;
+      el.setAttribute('aria-label', carName(c)); const t = el.querySelector('.pk-tag'); t.classList.add('off'); setTimeout(()=>t.remove(), reduced() ? 0 : 420);
+      burstEl(el, {n:8, r:this.cs*.9, colors:['#FFC83D', '#FFFFFF', '#FFE9A0']});
+    }
+    for(const c of team) if(c.g != null){
+      const next = st.cars.find(x=>x.g === c.g && !x.gone && !this.inside(x));
+      if(next){ const el = this.carEl(next); this.lotEl.prepend(el); if(!reduced()) el.firstChild.animate([{transform:`translateY(${2*this.cs}px)`}, {transform:'translateY(0)'}], {duration:420, delay:140, easing:'cubic-bezier(.3,.6,.3,1)', fill:'backwards'}); }
+      this.fillGarage(c.g, this.lotEl.querySelector(`.pk-gar[data-g="${c.g}"]`));
+    }
+    this.reveal();
   },
   /* show the color of every hidden car that now has a clear way out */
   reveal(){
@@ -2677,7 +2987,7 @@ const parking = {
       delete c.hid;
       const el = this.carEls.get(c.id); if(!el) continue;
       el.firstChild.innerHTML = carSVG(c.c, c.len, ROT[c.dir]);
-      el.setAttribute('aria-label', carName({...c, hid:false}));
+      el.setAttribute('aria-label', carName(c));
       el.classList.remove('rv'); void el.offsetWidth; el.classList.add('rv');
     }
   },
@@ -2689,7 +2999,7 @@ const parking = {
   },
   undo(){
     if(this.over || this.busy || !this.undoStack.length || this.st.undos === 0) return;
-    clearTimeout(this.clrT);
+    clearTimeout(this.clrT); this.next = null;
     const left = this.st.undos > 0 ? this.st.undos - 1 : this.st.undos;
     const seen = new Set(this.st.cars.filter(c=>!c.hid).map(c=>c.id));
     this.st = JSON.parse(this.undoStack.pop()); this.st.moves++; this.st.undos = left;
@@ -2699,37 +3009,37 @@ const parking = {
   tools(){ const u = this.st && this.st.undos > 0 ? this.st.undos : (this.st && this.st.undos === 0 ? 0 : null);
     return [{id:'undo', label:u == null ? 'Undo' : say('Undo ({n})', {n:u}), icon:'undo', disabled:!this.undoStack.length || this.over || u === 0}, {id:'hint', label:'Hint', icon:'hint', disabled:this.over}]; },
   tool(id){ if(id === 'undo') this.undo(); else if(id === 'hint') this.hint(); },
+  /* the next move of a way to empty the lot; null: there is none, undefined: not found in reasonable time */
   solveNext(){
-    const st = this.st, C = st.C, R = st.R, cars = st.cars.filter(c=>!c.gone), occ = this.occ();
-    const cnt = {}; let wait = 0; st.slots.filter(x=>!x.clr).forEach(x=>{ cnt[x.c] = (cnt[x.c] || 0) + 1; wait++; });
-    const gone = new Set(), failed = new Set(); let nodes = 0;
-    const rec = (cn, w)=>{
-      if(gone.size === cars.length) return [];
-      if(++nodes > 30000) return null;
-      const key = [...gone].sort((p, q)=>p - q).join(',') + '#' + Object.keys(cn).filter(k=>cn[k]).sort().map(k=>k + ':' + cn[k]).join(',');
-      if(failed.has(key)) return null;
-      const free = cars.filter(c=>!gone.has(c.id) && this.path(c, C, R).every(k=>occ[k] < 0 || gone.has(occ[k])));
-      free.sort((p, q)=>(cn[q.c] || 0) - (cn[p.c] || 0));
-      for(const c of free){
-        const n = (cn[c.c] || 0) + 1, nc = {...cn}; let nw = w + 1;
-        if(n === 3){ nc[c.c] = 0; nw -= 3; } else nc[c.c] = n;
-        if(nw >= this.SLOTS) continue;
-        gone.add(c.id); const r = rec(nc, nw); gone.delete(c.id);
-        if(r){ r.unshift(c.id); return r; }
+    const st = this.st, all = this.moves(st), cnt = new Array(9).fill(0), dead = new Set(); let a = 0, b = 0, gone = 0, wait = 0, nodes = 0;
+    st.slots.filter(x=>!x.clr).forEach(x=>{ cnt[x.c]++; wait++; });
+    st.cars.forEach(c=>{ if(c.gone){ gone++; if(c.id < 32) a |= 1 << c.id; else b |= 1 << c.id - 32; } });
+    const rec = (a, b, gone, wait, cnt, left)=>{
+      if(!left.length) return -1;
+      if(++nodes > 20000) return null;
+      const key = a + ',' + b; if(dead.has(key)) return null;
+      const free = left.filter(u=>!(u.a & ~a) && !(u.b & ~b) && gone >= u.need), avail = new Array(9).fill(0);
+      for(const u of free) for(const c of u.cs) avail[c]++;
+      const rank = free.map(u=>[this.look(u, cnt, avail), u]).sort((p, q)=>q[0] - p[0] || p[1].id - q[1].id);
+      for(const [, u] of rank){
+        const n = cnt.slice(), w = wait + this.park(n, u); if(w >= this.SLOTS) continue;
+        if(rec(a | u.la, b | u.lb, gone + u.n, w, n, left.filter(x=>x !== u)) != null) return u.id;
       }
-      failed.add(key); return null;
+      dead.add(key); return null;
     };
-    const r = rec(cnt, wait);
-    return r ? r[0] : (nodes > 30000 ? undefined : null);
+    const r = rec(a, b, gone, wait, cnt, all.filter(u=>!(u.la & a) && !(u.lb & b)));
+    return r == null && nodes > 20000 ? undefined : r;
   },
   hint(){
     if(this.over || this.busy) return;
     const id = this.solveNext();
     if(id != null){
-      const el = this.carEls.get(id); if(!el) return;
-      el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint');
-      setTimeout(()=>el.classList.remove('hint'), 2400);
-      Shell.toast('Drive out the glowing car next');
+      const car = this.st.cars.find(c=>c.id === id); if(!car || !this.carEls.get(id)) return;
+      for(const el of [id, car.tie].map(k=>this.carEls.get(k))) if(el){
+        el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint');
+        setTimeout(()=>el.classList.remove('hint'), 2400);
+      }
+      Shell.toast(car.tie == null ? 'Drive out the glowing car next' : 'Drive out the glowing pair next');
     } else if(id === null) Shell.toast('This lot can\u2019t be cleared from here. Undo a few moves.');
     else Shell.toast('No sure move found. Try undo.');
   },

@@ -85,6 +85,19 @@ const DE = {
   /* ==== end Color Sort ==== */
 
   /* ==== Parking Jam: chapters and mechanics ==== */
+  'Corner Shop':'Tante-Emma-Laden', 'Market Square':'Marktplatz', 'Train Station':'Bahnhof', 'Old Town':'Altstadt', 'Ski Lodge':'Skihütte', 'Harbor':'Hafen', 'Beach':'Strand', 'Campsite':'Campingplatz', 'Vineyard':'Weinberg', 'Airport':'Flughafen', 'Fairground':'Jahrmarkt', 'City Lights':'Lichter der Stadt',
+  'Flower beds':'Blumenbeete', 'Cars can\u2019t drive through a flower bed.':'Durch ein Blumenbeet kann kein Auto fahren.',
+  'Mystery cars':'Graue Autos', 'A gray car shows its color as soon as its way out is clear.':'Ein graues Auto zeigt seine Farbe, sobald es freie Fahrt hat.',
+  'Barrier':'Schranke', 'The number shows how many more cars have to leave before it opens.':'Die Zahl zeigt, wie viele Autos noch rausmüssen, bis sie aufgeht.',
+  'Garage':'Garage', 'More cars wait inside. When one leaves, the next one rolls out.':'Drinnen warten noch mehr Autos. Fährt eins weg, rollt das nächste heraus.',
+  'Frozen cars':'Eingefrorene Autos', 'The number shows how many more cars have to leave before it thaws.':'Die Zahl zeigt, wie viele Autos noch rausmüssen, bis das Eis taut.',
+  'Key and lock':'Schlüssel und Schloss', 'When the car with the key leaves, the locked cars are free to go.':'Fährt das Auto mit dem Schlüssel raus, gehen alle Schlösser auf.',
+  'Linked cars':'Gekoppelte Autos', 'They leave side by side, so both need a clear way out.':'Sie fahren nebeneinander los, darum brauchen beide freie Fahrt.',
+  'Frozen until {n} more cars have left.':'Noch eingefroren, bis {n} weitere Autos weg sind.', 'Frozen until one more car has left.':'Noch eingefroren, bis ein weiteres Auto weg ist.',
+  'Locked. The car with the key has to leave first.':'Abgeschlossen. Erst muss das Auto mit dem Schlüssel raus.', 'Linked cars leave together. Both need a clear way.':'Die beiden fahren nur zusammen. Beide brauchen freie Fahrt.',
+  'The barrier opens after {n} more cars.':'Die Schranke geht nach {n} weiteren Autos auf.', 'The barrier opens after one more car.':'Die Schranke geht nach einem weiteren Auto auf.',
+  'This car rolls out once the one in front has left.':'Dieses Auto rollt heraus, sobald das vordere weg ist.', 'This garage is empty.':'Diese Garage ist leer.', 'Drive out the glowing pair next':'Fahr als Nächstes die zwei leuchtenden Autos raus',
+  'frozen':'eingefroren', 'locked up':'abgeschlossen', 'has the key':'hat den Schlüssel', 'linked':'gekoppelt', 'garage, {n} inside, next: {s}':'Garage, {n} drin, als Nächstes: {s}', 'empty garage':'leere Garage', 'barrier, opens after {n} more cars':'Schranke, öffnet nach {n} weiteren Autos', 'barrier, opens after one more car':'Schranke, öffnet nach einem weiteren Auto',
   /* ==== end Parking Jam ==== */
   /* for screen readers */
   'spades':'Pik', 'hearts':'Herz', 'diamonds':'Karo', 'clubs':'Kreuz', 'Ace':'Ass', 'Jack':'Bube', 'Queen':'Dame', 'King':'König', '{r} of {s}':'{s} {r}', 'face-down card':'verdeckte Karte',
